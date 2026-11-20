@@ -55,3 +55,8 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 28. (20 Nov 2026) New. Each research task has a brief (the user's goal and the output being produced) that aims the research. Reusing briefs across tasks and other ways of supplying context are deferred.
    Reason: research that does not know the task produces generic results; this is the first step toward less manual contextualization.
    Open (decide at Stage 5): whether a user can write or combine directions; what happens if no direction is picked (proposal: it waits); whether a research plan is shown.
+
+## Added 20 Nov 2026 (tool split)
+
+29. (20 Nov 2026) Work is split by role across two tools: Claude Code (Claude Pro) builds; Codex (ChatGPT Plus) does milestone reviews, following the checklist in `AGENTS.md`. Claude's `reviewer` subagent is used only when the user asks.
+   Reason: two separate usage budgets, and a reviewer from a different AI is less likely to share the builder's blind spots.

@@ -43,3 +43,17 @@ Template:
 - Not verified: Claude Code install on the Mac.
 - Files changed: `START-HERE.md`, this file (both uncommitted; the user commits).
 - Decision needed from the user: the Stage 0 gate (approve folder structure); then Stage 1 is a separate yes.
+
+## 2026-11-20 19:30 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: marked Stage 0 done in `START-HERE.md`.
+- Verified (and how): second commit `0719317` present. Claude Code check reported as passed by the user ("pass"): `/memory` lists `CLAUDE.md`; it named the three subagents and the no-commit rule. Not observed by Claude directly.
+- Not verified: the exact Claude Code version; Codex CLI (not set up).
+- Files changed: `START-HERE.md`, this file (uncommitted; the user commits).
+- Decision needed from the user: authorize Stage 1 or not.
+
+## 2026-11-20 19:40 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any (Codex: please read)
+- Did: recorded decision 29 (Claude Code builds, Codex reviews at milestones). Added "Who does what" and "Milestone review checklist (for Codex)" to `AGENTS.md`; added two lines to `CLAUDE.md` (Codex as default reviewer; use Sonnet for routine building).
+- Verified (and how): Claude Code docs (code.claude.com/docs/en/model-config) say Pro defaults to Opus 5.5; they list no plan-by-plan model table, so whether Pro limits suit Opus subagents is not confirmed.
+- Not verified: Codex installed or signed in; that Codex follows the checklist; ChatGPT Plus usage limits for Codex.
+- Files changed: `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md`, this file (uncommitted; the user commits).
+- Decision needed from the user: install/sign in to Codex before the first milestone review; authorize Stage 1 (and say whether Xcode is installed).

@@ -63,6 +63,21 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 - When `AI-NOTES.md` gets long, move old entries to `archive/` (with the user's yes).
 - Once Git exists, the user commits; AIs do not.
 
+## Who does what (decision 29)
+
+- **Builder:** Claude Code (Claude Pro plan). Routine work on the Sonnet tier; the strongest tier only when stuck or for planning.
+- **Milestone reviewer:** Codex (ChatGPT Plus plan), so the review uses a separate budget and a different AI from the builder.
+
+## Milestone review checklist (for Codex)
+
+Run only when the user asks for a milestone review. At most two rounds; the user decides what happens next.
+
+1. Read `START-HERE.md`, `DECISIONS.md` and the newest `AI-NOTES.md` entry. Run `git log --oneline` and `git diff <last reviewed commit>..HEAD` to see exactly what changed (the last reviewed commit is named in the previous review entry; for the first review, use the first commit).
+2. Check the changes against: the stage's observable outcome in `scope-checkpoint-and-build-plan.md`; the confirmed decisions; the authorization above (nothing built outside the approved stage); the ponytail rules.
+3. Flag any claim presented as working that was not tested, and anything the builder said it skipped.
+4. Report only; do not edit project files. Group findings as: holds / does not hold / untested, each with file and line.
+5. Append the review to `AI-NOTES.md` as one entry (the only file you write), naming the commit you reviewed up to.
+
 ## Folder map
 
 | Path | What it is |

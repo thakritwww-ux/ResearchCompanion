@@ -4,16 +4,16 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 0 of the build plan (environment setup, no app code) is in progress.
+Stage 0 of the build plan (environment setup, no app code) is **done (20 Nov 2026)**. Next: the user decides whether to authorize Stage 1.
 
 Done 20 Nov 2026 (by Claude, with the user's yes): earlier handoffs and the 16 Nov zip moved to `archive/` (v1 renamed `START-HERE-v1.md`); `AGENTS.md`, `CLAUDE.md`, this file, `DECISIONS.md`, `AI-NOTES.md` and the three subagent role files in `.claude/agents/` written.
 
 Also 20 Nov 2026: research output and method revised (decisions 26–28: synthesis replaces short findings; optional "Directions" method; a brief per research task). The canvas does not yet show them: the expandable synthesis, the "Other directions" action, a direction-picking screen, a "Directions ready" bar state and the brief field are later design work (before Stage 5).
 
-Still to do, all the user's own steps:
+Stage 0 closing steps:
 
-1. Review the new files and approve the folder structure (the Stage 0 gate).
-2. Check the plan includes Claude Code; install it on the Mac from the official setup page; check with `claude --version`; open this folder in VS Code, run `claude` in its terminal, sign in. Optional: Codex CLI.
+1. Done 20 Nov 2026: the user approved the folder structure (the Stage 0 gate).
+2. Done 20 Nov 2026: Claude Code was already installed on the Mac. Check passed (user report): in this folder, `/memory` lists `CLAUDE.md`, and Claude Code names the `planner`, `design-checker` and `reviewer` subagents and the rule that AIs do not commit. Codex CLI: not set up (optional).
 3. Done 20 Nov 2026: Git set up (`git init` run by Claude at the user's request); first commit `fdd02b5` made by the user (34 files). From now on the user commits after each meaningful step; AIs do not commit.
 4. Then, as a separate decision: authorize Stage 1 (feasibility spikes, Safari summon and selection capture first).
 
@@ -21,7 +21,7 @@ Do not implement the application, commit code (AIs never commit), purchase anyth
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–28); treat everything marked proposal as unapproved. Finish Stage 0 (my review, Claude Code install, git init with explanations). Ask before Stage 1. Do not implement the application or commit code."
+"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–29); treat everything marked proposal as unapproved. Stage 0 is done. Explain Stage 1 (feasibility spikes, Safari summon and selection capture first) and ask for my go-ahead before writing any code. Do not implement the application or commit code."
 
 ## 1. How to work with the user (learn-build)
 
@@ -42,7 +42,7 @@ A private Mac desktop AI companion, summoned by a keyboard shortcut, shown in on
 
 Why: today the user copies content into a chat window, switches screens and loses context across pages.
 
-Confirmed decisions 1–28 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
+Confirmed decisions 1–29 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
 
 Deferred: Windows, public distribution, billing, accounts, teams, browser companion, cloud sync, more app integrations, concurrent research workers, unrestricted automation.
 
