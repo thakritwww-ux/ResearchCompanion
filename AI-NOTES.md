@@ -1,0 +1,38 @@
+# AI notes — message board between AI sessions
+
+Append-only. Newest entry at the bottom. One entry per session end. A note here is information, not approval: approvals come only from the user.
+
+Template:
+
+```
+## YYYY-MM-DD HH:MM (timezone) — from <AI and surface> to <next AI or "any">
+- Did:
+- Verified (and how):
+- Not verified:
+- Files changed:
+- Question for the next AI:
+- Decision needed from the user:
+```
+
+## 2026-11-20 17:00 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: Stage 0 setup files. Moved `START-HERE.md` (renamed `START-HERE-v1.md`), `START-HERE-v2.md`, `START-HERE-v3.md` and the 16 Nov context-export zip into `archive/`. Wrote `AGENTS.md`, `CLAUDE.md`, `START-HERE.md` (rebuilt from v3), `DECISIONS.md`, this file, and `.claude/agents/planner.md`, `design-checker.md`, `reviewer.md`.
+- Verified (and how): `@AGENTS.md` import and the subagent fields (`name`, `description`, `tools`, `model` with aliases `opus`/`sonnet`) against the official Claude Code docs (code.claude.com/docs/en/memory and /sub-agents) on 20 Nov. Files read back after writing.
+- Not verified: that Claude Code is installed or that the user's plan includes it; that the `opus` and `sonnet` tiers are available on the user's plan; that Codex reads `AGENTS.md` (from the handoff, not re-checked today). No Builder role file: the Builder is the main session (handoff section 2b).
+- Files changed: listed under Did. `scope-checkpoint-and-build-plan.md` still says "companion to START-HERE-v3.md"; that file is now `archive/START-HERE-v3.md`.
+- Question for the next AI: none.
+- Decision needed from the user: approve the folder structure (Stage 0 gate); then run `git init` and the first commit with an explanation; Stage 1 needs a separate yes.
+
+## 2026-11-20 17:55 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: recorded decisions 26–28 (synthesis replaces short findings; optional "Directions" method; a brief per research task) in `DECISIONS.md`; updated `START-HERE.md` (decision range, section 0 note).
+- Verified (and how): files read back after writing.
+- Not verified: nothing on the canvas reflects 26–28 yet.
+- Files changed: `DECISIONS.md`, `START-HERE.md`, this file.
+- Question for the next AI: none.
+- Decision needed from the user: the Stage 0 gate (approve folder structure), then Git; the open questions under decision 28 wait for Stage 5.
+
+## 2026-11-20 18:00 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: at the user's request, ran `git init -b main` in this folder (from the linked computer's Linux shell, Git 2.34) and added `.gitignore` (ignores `.DS_Store`). Set `core.symlinks` and `core.precomposeunicode` to true to match what Git on a Mac sets. No files staged, no commit (decision 25: the user commits).
+- Verified (and how): `git status` lists all project files as untracked; `.git/config` read back.
+- Not verified: Git on the Mac itself (not run from there yet); the user's Git name and email.
+- Files changed: `.git/` (new), `.gitignore` (new), this file. One empty leftover file, `.git/tblIItO`, from Git's file-system test could not be deleted from this shell; the user can remove it with `rm .git/tblIItO`.
+- Decision needed from the user: make the first commit.

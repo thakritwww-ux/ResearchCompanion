@@ -1,0 +1,57 @@
+# Decisions
+
+Append-only. Newest at the bottom. A changed decision is a new entry that names the one it replaces. Only the user confirms decisions.
+
+Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoffs in `archive/`). Decision 3 was revised by the user on 17 Nov 2026. Reasons were not recorded for 1–18 unless stated.
+
+## Numbered decisions (copied from `archive/START-HERE-v3.md`, section 2)
+
+1. Mac desktop first; Safari and VS Code first.
+2. Keyboard shortcut summons it; exact keys undecided. A clickable tab/pill is a proposed secondary surface only.
+3. One visible sidebar. After a research prompt is sent it shrinks by default to a small movable status bar ("hotbar"); the user can expand it at any time to see the work. Visible progress stays.
+4. Immediate help plus one running research task; further research tasks queue.
+5. At most two active source contexts (one for immediate help, one for research). A task may hold several explicitly added source snapshots. No monitoring of every open window.
+6. Capture the selection plus surrounding passage. Extra resource uploads allowed; formats and limits undecided.
+7. A task starts anchored to its first source. Explicit "Add current context" adds another page/app selection to the same task. Navigation alone adds nothing.
+8. Added context goes to the displayed task by default, clearly labeled and changeable before adding. Earlier sources and conversation are kept.
+9. When the original tracked source changes, offer an update; keep using the earlier snapshot until the user chooses. Detection reliability is unproven.
+10. Clear research requests start on their own; ask one focused clarification only for consequential ambiguity (e.g. geography, timeframe).
+11. Short written findings, expandable evidence, source links, gaps/uncertainty, follow-up. Report what the evidence supports even if it does not challenge the assumption.
+12. Bounded first research pass with optional "Research further". Actual limits undecided.
+13. Cloud AI first; provider, billing, privacy and retention undecided. No uploading of unrelated private data.
+14. Tasks and history persist. Quit pauses research and saves progress; reopening offers resume. Recovery behavior needs implementation testing.
+15. Coding help explains and proposes a concrete change; apply exact approved edits in VS Code if reliable, manual application as fallback. Terminal commands are suggested, not run.
+16. Acting without per-action approval is optional, removable, and deferred from the first version.
+17. Audience is the owner only. "Not only locally" meant future scalability, not cloud sync or multi-device now.
+18. Keep interface, task engine, storage, provider calls and app/OS connections separate.
+19. (20 Nov 2026) Help now versus Research is chosen with an explicit two-icon switch (option A in section 5). The "remember my last choice" variant (option C) is not decided.
+   Reason: predictability matters more than saving one click for a single private user with an undecided budget (handoff section 5).
+20. (20 Nov 2026) Style defaults: Graphite accent, Compact density, Round corners, Dark theme, Frosted surface. The user answered "yes" to Claude's question whether these were right. Indigo/Teal, Roomy, Soft/Sharp, Light/System and Solid remain available as Tweaks.
+21. (20 Nov 2026) The ponytail rules (smallest complete change that fully solves the task, reuse what exists, no unrequested extras, say what was skipped or unchecked) apply to the Builder role and to the companion's own coding-help proposals (C3). The user said yes to recording this. The rules themselves are in the ponytail skill; copy its text into the build prompts rather than assuming the skill travels into the app.
+22. (20 Nov 2026) Stack: **native Mac** (option A in the build plan: Swift, SwiftUI and the macOS window system; Xcode). The web routes (Tauri, Electron) are not pursued.
+   Reason: appearing over other apps without disturbing them rests on system features the native route owns; Safari needs native packaging in every route; Windows is deferred (build plan section 4).
+23. (20 Nov 2026) First target: **Safari**, the smallest useful version in the build plan (Safari only, Help now only). VS Code coding help comes later (Stage 4).
+   Reason: the thinnest path that proves the hardest promise, summoning over other work without disturbing it (build plan section 2).
+
+## Other confirmed choices (unnumbered in the handoffs)
+
+- 17 Nov 2026: The Claude Design canvas is the main visual sandbox (not Figma). The design phase ends in a build-spec pack: screen images, behaviour rules, token values, staged build prompts.
+- 17 Nov 2026: Dark mode and light mode are both wanted.
+- 18 Nov 2026: Motion and transparency: float-in/out about 0.2 s fade + slide, fade only with Reduce Motion; translucent backgrounds keep text at least 4.5:1; solid with Reduce Transparency.
+- 18 Nov 2026: Watermelon UI is a style reference only, not a dependency.
+
+## Added 20 Nov 2026 (Stage 0)
+
+24. (20 Nov 2026) Shared notes structure adopted: `AGENTS.md` (shared rules), `CLAUDE.md` (imports AGENTS.md), `START-HERE.md`, `DECISIONS.md`, `AI-NOTES.md`, subagent roles in `.claude/agents/`. Earlier handoffs and the 16 Nov zip moved to `archive/`.
+25. (20 Nov 2026) Git version history: the user runs `git init` and the first commit at the end of Stage 0, with Claude explaining each command. AIs do not commit.
+   Reason: before the first commit nothing can be restored; the first commit gives a clean starting point before Stage 1 edits begin.
+
+## Added 20 Nov 2026 (research output and method)
+
+26. (20 Nov 2026) Replaces 11. Research output is a short answer on top with an expandable synthesis underneath: every claim tied to its sources, conflicts between sources shown, and the AI's own inferences labelled as inferences.
+   Reason: the user's work (idea generation, data analysis, case competitions) needs ideas combined across sources, not only short summaries.
+27. (20 Nov 2026) New; 12 stays unchanged. "Directions" is an optional research method, not the default: started by asking for it in the question, or with an "Other directions" action on a finding. It offers 2–3 distinct directions, each with its sources; the user picks one and deeper research follows that direction. Without a request, the normal method runs (brief-aimed research, one synthesis, bounded pass plus "Research further").
+   Reason: deep research in the wrong direction is costly; letting the user steer at the cheapest point helps, but a required choice would slow every simple task.
+28. (20 Nov 2026) New. Each research task has a brief (the user's goal and the output being produced) that aims the research. Reusing briefs across tasks and other ways of supplying context are deferred.
+   Reason: research that does not know the task produces generic results; this is the first step toward less manual contextualization.
+   Open (decide at Stage 5): whether a user can write or combine directions; what happens if no direction is picked (proposal: it waits); whether a research plan is shown.
