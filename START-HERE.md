@@ -4,7 +4,7 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are **done on branch `stage-1` (21 Nov 2026)**: both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next, in order: (1) the user reads the Stage 1 report and decides the capture approach (Accessibility vs Safari extension); (2) Codex milestone review (decision 29); (3) the user merges `stage-1` into `main`. Stages 1c (VS Code) and 1d (look) and Stage 2 are not started and need the user's yes.
+Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are **done on branch `stage-1` (21 Nov 2026)**: both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next, in order: (1) done: the user chose Accessibility for Safari capture (decision 31, 21 Nov 2026); (2) Codex milestone review (decision 29); (3) the user merges `stage-1` into `main`. Stages 1c (VS Code) and 1d (look) and Stage 2 are not started and need the user's yes.
 
 Done 20 Nov 2026 (by Claude, with the user's yes): earlier handoffs and the 16 Nov zip moved to `archive/` (v1 renamed `START-HERE-v1.md`); `AGENTS.md`, `CLAUDE.md`, this file, `DECISIONS.md`, `AI-NOTES.md` and the three subagent role files in `.claude/agents/` written.
 
@@ -21,7 +21,7 @@ Do not implement the application, commit code (AIs never commit), purchase anyth
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–30); treat everything marked proposal as unapproved. Stage 0 is done; Stage 1 runs from prompts/stage-1-safari-spikes.md. Check AI-NOTES.md for where it stands. Do not implement the application or commit code."
+"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–31); treat everything marked proposal as unapproved. Stages 0, 1a and 1b are done (branch stage-1); see AI-NOTES.md for where it stands. Do not implement the application beyond an authorized stage."
 
 ## 1. How to work with the user (learn-build)
 
@@ -42,7 +42,7 @@ A private Mac desktop AI companion, summoned by a keyboard shortcut, shown in on
 
 Why: today the user copies content into a chat window, switches screens and loses context across pages.
 
-Confirmed decisions 1–30 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
+Confirmed decisions 1–31 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
 
 Deferred: Windows, public distribution, billing, accounts, teams, browser companion, cloud sync, more app integrations, concurrent research workers, unrestricted automation.
 

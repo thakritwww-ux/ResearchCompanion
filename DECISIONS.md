@@ -65,3 +65,9 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 30. (20 Nov 2026) Replaces 25 in part. Build autonomy, option B: once the user authorizes a stage, the Builder runs all its steps without per-step approval, using helper agents sparingly, and stops only for a macOS permission, a test that needs the user, or a choice that changes scope or a decision (other questions are batched). It may commit only on a stage branch (`stage-N`); only the user merges into `main`; AIs never push, merge, reset or rebase. Each stage ends with a plain-language teaching summary. The user keeps `git init`-style setup and all merges.
    Reason: the user wants agents to run on their own during the build and be asked only on scope; the branch keeps the user's final say, and the summary keeps the learning.
+
+## Added 21 Nov 2026 (Stage 1 result)
+
+31. (21 Nov 2026) Safari capture approach: **macOS Accessibility** (option A), not a Safari web extension. The user answered "id go with a" after the Stage 1 report.
+   Reason: it already worked in the 1b test (exact selection and its paragraph), needs only one macOS permission, and adds no Xcode extension project.
+   Known limits, accepted for now: relies on WebKit attributes Apple does not document; the paragraph lookup needs the selection start on screen; a selection across paragraphs returns only the first paragraph's text; the edge cases were not tested by the user. Revisit (switch to a Safari extension, a new decision that names this one) if these limits bite in daily use or a Safari update breaks the lookup.
