@@ -60,3 +60,8 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 29. (20 Nov 2026) Work is split by role across two tools: Claude Code (Claude Pro) builds; Codex (ChatGPT Plus) does milestone reviews, following the checklist in `AGENTS.md`. Claude's `reviewer` subagent is used only when the user asks.
    Reason: two separate usage budgets, and a reviewer from a different AI is less likely to share the builder's blind spots.
+
+## Added 20 Nov 2026 (build autonomy)
+
+30. (20 Nov 2026) Replaces 25 in part. Build autonomy, option B: once the user authorizes a stage, the Builder runs all its steps without per-step approval, using helper agents sparingly, and stops only for a macOS permission, a test that needs the user, or a choice that changes scope or a decision (other questions are batched). It may commit only on a stage branch (`stage-N`); only the user merges into `main`; AIs never push, merge, reset or rebase. Each stage ends with a plain-language teaching summary. The user keeps `git init`-style setup and all merges.
+   Reason: the user wants agents to run on their own during the build and be asked only on scope; the branch keeps the user's final say, and the summary keeps the learning.

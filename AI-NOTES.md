@@ -57,3 +57,10 @@ Template:
 - Not verified: Codex installed or signed in; that Codex follows the checklist; ChatGPT Plus usage limits for Codex.
 - Files changed: `AGENTS.md`, `CLAUDE.md`, `DECISIONS.md`, this file (uncommitted; the user commits).
 - Decision needed from the user: install/sign in to Codex before the first milestone review; authorize Stage 1 (and say whether Xcode is installed).
+
+## 2026-11-20 21:10 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: recorded decision 30 (autonomous within a stage; AI commits only on a stage branch; user merges). Replaced the 1a prompt with `prompts/stage-1-safari-spikes.md` (1a then 1b, stop points S1–S3, branch `stage-1`). Added `.claude/settings.json` (deny `git push`; ask before `git merge`, `git reset`, `git rebase`, `rm`). Updated `AGENTS.md` (authorization, branch rule, folder map) and `START-HERE.md`.
+- Verified (and how): permission rule format, deny > ask > allow order, and that ask rules still prompt in auto mode, against code.claude.com/docs/en/permissions and /permission-modes (20 Nov). Terminal sessions start in `auto` mode on recent versions (same docs). JSON file parsed.
+- Not verified: the rules in a live Claude Code session (check with `/permissions`); Xcode presence; anything in the spikes.
+- Files changed: the files above, `DECISIONS.md`, this file (uncommitted; the user commits on `main`).
+- Decision needed from the user: start Stage 1 by running the prompt.

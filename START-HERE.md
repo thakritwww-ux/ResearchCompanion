@@ -4,7 +4,7 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 0 of the build plan (environment setup, no app code) is **done (20 Nov 2026)**. Next: the user decides whether to authorize Stage 1.
+Stage 0 of the build plan (environment setup, no app code) is **done (20 Nov 2026)**. Next: Stage 1 (Safari spikes 1a and 1b), run autonomously within the stage (decision 30). The prompt is `prompts/stage-1-safari-spikes.md`; the user authorizes it by starting a Claude Code session with it. Afterwards: Codex review (decision 29), then the user merges `stage-1` into `main`.
 
 Done 20 Nov 2026 (by Claude, with the user's yes): earlier handoffs and the 16 Nov zip moved to `archive/` (v1 renamed `START-HERE-v1.md`); `AGENTS.md`, `CLAUDE.md`, this file, `DECISIONS.md`, `AI-NOTES.md` and the three subagent role files in `.claude/agents/` written.
 
@@ -21,7 +21,7 @@ Do not implement the application, commit code (AIs never commit), purchase anyth
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–29); treat everything marked proposal as unapproved. Stage 0 is done. Explain Stage 1 (feasibility spikes, Safari summon and selection capture first) and ask for my go-ahead before writing any code. Do not implement the application or commit code."
+"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–30); treat everything marked proposal as unapproved. Stage 0 is done; Stage 1 runs from prompts/stage-1-safari-spikes.md. Check AI-NOTES.md for where it stands. Do not implement the application or commit code."
 
 ## 1. How to work with the user (learn-build)
 
@@ -42,7 +42,7 @@ A private Mac desktop AI companion, summoned by a keyboard shortcut, shown in on
 
 Why: today the user copies content into a chat window, switches screens and loses context across pages.
 
-Confirmed decisions 1–29 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
+Confirmed decisions 1–30 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
 
 Deferred: Windows, public distribution, billing, accounts, teams, browser companion, cloud sync, more app integrations, concurrent research workers, unrestricted automation.
 
