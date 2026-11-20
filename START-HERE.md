@@ -4,7 +4,7 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 0 of the build plan (environment setup, no app code) is **done (20 Nov 2026)**. Next: Stage 1 (Safari spikes 1a and 1b), run autonomously within the stage (decision 30). The prompt is `prompts/stage-1-safari-spikes.md`; the user authorizes it by starting a Claude Code session with it. Afterwards: Codex review (decision 29), then the user merges `stage-1` into `main`.
+Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are **done on branch `stage-1` (21 Nov 2026)**: both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next, in order: (1) the user reads the Stage 1 report and decides the capture approach (Accessibility vs Safari extension); (2) Codex milestone review (decision 29); (3) the user merges `stage-1` into `main`. Stages 1c (VS Code) and 1d (look) and Stage 2 are not started and need the user's yes.
 
 Done 20 Nov 2026 (by Claude, with the user's yes): earlier handoffs and the 16 Nov zip moved to `archive/` (v1 renamed `START-HERE-v1.md`); `AGENTS.md`, `CLAUDE.md`, this file, `DECISIONS.md`, `AI-NOTES.md` and the three subagent role files in `.claude/agents/` written.
 
@@ -274,7 +274,7 @@ Chosen: A. Claude's reasoning (C is a small later refinement, not decided). Assu
 | 4 | Refined shared components and final research UI | **Partly done:** component rules and exact token values are in section 4; rendering check and the user's style confirmation outstanding. |
 | 5 | Connected prototype and standalone previews; real walkthrough | Standalone previews done (the 18 exported images, 20 Nov). Connected prototype and walkthrough not started. |
 | 6 | Updated scope checkpoint and staged build plan with learning objectives and observable outcomes | **Draft v1 delivered (20 Nov 2026):** `claude/scope-checkpoint-and-build-plan.md` (problem, success criteria, smallest useful version, architecture questions with official-source evidence, stack comparison and recommendation, stages 0–6, verified/unverified table). Stack and first target answered 20 Nov (decisions 22–23). Includes the shared-notes files and command-line setup from section 2d as Stage 0. Stage 0 files written 20 Nov 2026; the user's review, install and Git steps outstanding. |
-| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Not authorized yet. |
+| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Stage 1a and 1b done on `stage-1` (21 Nov 2026). 1c, 1d and Stages 2–6 not authorized yet. |
 
 Spec pack (the design phase's final output) status: token values ✔ (section 4), behaviour rules ✔ (section 4b), screen images ✔ (`design/screens/`, 20 Nov), staged build prompts ✘ (deliverable 6).
 
