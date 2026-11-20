@@ -14,7 +14,7 @@ Still to do, all the user's own steps:
 
 1. Review the new files and approve the folder structure (the Stage 0 gate).
 2. Check the plan includes Claude Code; install it on the Mac from the official setup page; check with `claude --version`; open this folder in VS Code, run `claude` in its terminal, sign in. Optional: Codex CLI.
-3. Run `git init` and the first commit, with Claude explaining each command (decision 25).
+3. Done 20 Nov 2026: Git set up (`git init` run by Claude at the user's request); first commit `fdd02b5` made by the user (34 files). From now on the user commits after each meaningful step; AIs do not commit.
 4. Then, as a separate decision: authorize Stage 1 (feasibility spikes, Safari summon and selection capture first).
 
 Do not implement the application, commit code (AIs never commit), purchase anything or change subscriptions.

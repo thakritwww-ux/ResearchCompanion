@@ -36,3 +36,10 @@ Template:
 - Not verified: Git on the Mac itself (not run from there yet); the user's Git name and email.
 - Files changed: `.git/` (new), `.gitignore` (new), this file. One empty leftover file, `.git/tblIItO`, from Git's file-system test could not be deleted from this shell; the user can remove it with `rm .git/tblIItO`.
 - Decision needed from the user: make the first commit.
+
+## 2026-11-20 18:10 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: confirmed the user's first commit; updated `START-HERE.md` section 0 step 3.
+- Verified (and how): `git log --oneline` shows one commit, `fdd02b5`; `git status` was clean before this edit; 34 files tracked, `.DS_Store` not tracked; `.git/tblIItO` removed by the user.
+- Not verified: Claude Code install on the Mac.
+- Files changed: `START-HERE.md`, this file (both uncommitted; the user commits).
+- Decision needed from the user: the Stage 0 gate (approve folder structure); then Stage 1 is a separate yes.
