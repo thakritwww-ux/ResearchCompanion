@@ -35,45 +35,67 @@ scroll.hasVerticalScroller = true
 panel.contentView = scroll
 
 // --- Accessibility helpers -------------------------------------------------------------------
+let selfTest = CommandLine.arguments.contains("--selftest")
+var trace = ""  // which Accessibility call failed, and with which error code
+
 func attr(_ el: AXUIElement, _ name: String) -> CFTypeRef? {
     var v: CFTypeRef?
-    return AXUIElementCopyAttributeValue(el, name as CFString, &v) == .success ? v : nil
+    let e = AXUIElementCopyAttributeValue(el, name as CFString, &v)
+    if e != .success { trace += "\(name): error \(e.rawValue)\n" }
+    return e == .success ? v : nil
 }
 func param(_ el: AXUIElement, _ name: String, _ arg: CFTypeRef) -> CFTypeRef? {
     var v: CFTypeRef?
-    return AXUIElementCopyParameterizedAttributeValue(el, name as CFString, arg, &v) == .success ? v : nil
+    let e = AXUIElementCopyParameterizedAttributeValue(el, name as CFString, arg, &v)
+    if e != .success { trace += "\(name): error \(e.rawValue)\n" }
+    return e == .success ? v : nil
 }
 
 // Reads Safari's selection and paragraph; returns the text to show in the panel.
 func capture() -> String {
+    trace = ""
     guard AXIsProcessTrusted() else {
         return "NO ACCESSIBILITY PERMISSION.\nSystem Settings > Privacy & Security > Accessibility: enable the app that runs this program, then restart it."
     }
-    guard let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == "com.apple.Safari" else {
-        return "Front app is not Safari: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "none")"
+    let front = NSWorkspace.shared.frontmostApplication
+    // --selftest may read Safari while it is in the background; the real shortcut requires Safari in front.
+    guard let app = front?.bundleIdentifier == "com.apple.Safari" ? front
+            : (selfTest ? NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Safari").first : nil) else {
+        return "Front app is not Safari: \(front?.localizedName ?? "none")"
     }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
-    guard let focused = attr(ax, kAXFocusedUIElementAttribute) else { return "Safari gave no focused element." }
+    guard let focused = attr(ax, kAXFocusedUIElementAttribute) else { return "Safari gave no focused element.\n" + trace }
     let el = focused as! AXUIElement
     var names: CFArray?
     AXUIElementCopyAttributeNames(el, &names)
+    var pnames: CFArray?
+    AXUIElementCopyParameterizedAttributeNames(el, &pnames)
     var out = "Focused element role: \(attr(el, kAXRoleAttribute) as? String ?? "?")\n\n"
 
-    // Route 1: the documented attribute for selected text.
-    let selection = attr(el, kAXSelectedTextAttribute) as? String
-    out += "SELECTION (kAXSelectedTextAttribute):\n\(selection.map { $0.isEmpty ? "(empty)" : $0 } ?? "(not available)")\n\n"
-
-    // Route 2: WebKit's text-marker attributes (Safari's own web content API; names used by VoiceOver).
+    // WebKit's text-marker attributes (Safari's own web content API; names used by VoiceOver).
     // shortcut: undocumented attribute names, could change with a Safari update; upgrade = Safari extension.
+    let range = attr(el, "AXSelectedTextMarkerRange")
+    // Selection: the documented attribute if offered, else the text of the selected marker range.
+    let selection = (attr(el, kAXSelectedTextAttribute) as? String)
+        ?? range.flatMap { param(el, "AXStringForTextMarkerRange", $0) as? String }
+    out += "SELECTION:\n\(selection.map { $0.isEmpty ? "(empty)" : $0 } ?? "(not available)")\n\n"
+
+    // Paragraph: this Safari has no "start marker of range" call, so find the marker at the top-left of the
+    // selection's on-screen bounds, then ask for that marker's paragraph.
+    // shortcut: needs the selection start visible on screen; a selection scrolled out of view gives nothing.
     var paragraph: String?
-    if let range = attr(el, "AXSelectedTextMarkerRange"),
-       let start = param(el, "AXStartTextMarkerForTextMarkerRange", range),
-       let pr = param(el, "AXParagraphTextMarkerRangeForTextMarker", start) {
-        paragraph = param(el, "AXStringForTextMarkerRange", pr) as? String
+    if let range, let b = param(el, "AXBoundsForTextMarkerRange", range) {
+        var r = CGRect.zero
+        AXValueGetValue(b as! AXValue, .cgRect, &r)
+        var pt = CGPoint(x: r.minX + 2, y: r.minY + 4)
+        if let pv = AXValueCreate(.cgPoint, &pt), let marker = param(el, "AXTextMarkerForPosition", pv),
+           let pr = param(el, "AXParagraphTextMarkerRangeForTextMarker", marker) {
+            paragraph = param(el, "AXStringForTextMarkerRange", pr) as? String
+        }
     }
-    out += "PARAGRAPH (text markers):\n\(paragraph ?? "(not available)")\n"
+    out += "PARAGRAPH:\n\(paragraph ?? "(not available)")\n"
     if selection == nil || paragraph == nil {
-        out += "\nElement attributes (for diagnosis):\n\((names as? [String])?.joined(separator: ", ") ?? "none")"
+        out += "\nFailed calls:\n\(trace)\nParameterized attributes:\n\((pnames as? [String])?.joined(separator: ", ") ?? "none")"
     }
     return out
 }
@@ -103,7 +125,7 @@ let trusted = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnr
 print(trusted ? "Accessibility: granted." : "Accessibility: NOT granted yet.")
 
 // Self-check: `swift run capture --selftest` shows the panel, prints the text layout size, quits.
-if CommandLine.arguments.contains("--selftest") {
+if selfTest {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
         toggle()
         text.layoutManager?.ensureLayout(for: text.textContainer!)
