@@ -6,7 +6,7 @@ import Carbon.HIToolbox
 
 NSApplication.shared.setActivationPolicy(.accessory)
 
-let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 100), styleMask: [.borderless, .nonactivatingPanel],
                     backing: .buffered, defer: false)
 panel.isFloatingPanel = true
 panel.level = .floating
@@ -16,12 +16,19 @@ panel.backgroundColor = .windowBackgroundColor
 panel.hasShadow = true
 
 // Plain read-only text area for the result (no styling beyond readable text).
-let scroll = NSScrollView()
+let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 340, height: 100))
 let text = NSTextView()
 text.isEditable = false
 text.font = .systemFont(ofSize: 13)
 text.textContainerInset = NSSize(width: 12, height: 12)
 text.drawsBackground = false
+text.textColor = .labelColor
+// Without these the text view has zero width inside the scroll view and draws nothing.
+text.frame = NSRect(x: 0, y: 0, width: 340, height: 0)
+text.isVerticallyResizable = true
+text.isHorizontallyResizable = false
+text.autoresizingMask = .width
+text.textContainer?.widthTracksTextView = true
 scroll.documentView = text
 scroll.drawsBackground = false
 scroll.hasVerticalScroller = true
@@ -94,5 +101,16 @@ print(status == noErr ? "Shortcut ⌃⌥Space registered." : "Shortcut NOT regis
 // Ask macOS to show its Accessibility prompt once if permission is missing (this is stop point S1).
 let trusted = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
 print(trusted ? "Accessibility: granted." : "Accessibility: NOT granted yet.")
+
+// Self-check: `swift run capture --selftest` shows the panel, prints the text layout size, quits.
+if CommandLine.arguments.contains("--selftest") {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        toggle()
+        text.layoutManager?.ensureLayout(for: text.textContainer!)
+        print("text frame:", text.frame, "laid-out height:", text.layoutManager!.usedRect(for: text.textContainer!).height)
+        print(text.string)
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { exit(0) }
+}
 
 NSApplication.shared.run()
