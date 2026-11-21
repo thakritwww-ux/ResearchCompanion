@@ -7,6 +7,7 @@ import AppKit
 import Carbon.HIToolbox
 
 NSApplication.shared.setActivationPolicy(.accessory)
+setvbuf(stdout, nil, _IOLBF, 0)  // show the startup message at once, also when piped
 
 // MARK: colours (values from START-HERE.md section 4)
 
@@ -252,4 +253,5 @@ let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(controlKey | optionKe
                                  EventHotKeyID(signature: OSType(0x52434F4D), id: 1),
                                  GetApplicationEventTarget(), 0, &hotKey)
 print(status == noErr ? "Shortcut ⌃⌥Space registered (\(theme.name) theme). Ctrl-C to quit." : "Shortcut NOT registered (status \(status)).")
+if CommandLine.arguments.contains("--show") { toggle() }  // no shortcut needed: shows the panel now
 NSApplication.shared.run()
