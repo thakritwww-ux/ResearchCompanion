@@ -167,3 +167,19 @@ Template:
 - Not verified: whether Accessibility can do C2–C6 (that is the test); Safari's Apple Events setting name on this Safari version.
 - Files changed: the prompt, `START-HERE.md`, this file (uncommitted; the user commits on `main`).
 - Decision needed from the user: run the 1e prompt; whether to record "capture must work reliably without the user, checked by an automatic test" as a decision.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any
+- Did: read START-HERE, DECISIONS, newest AI-NOTES, build plan and the 1e prompt; checked git (clean, `main` at 51c3594). Taught the reliability question (options, limits, principle). On the user's "yes, record it as decision 33", appended decision 33 to `DECISIONS.md` and updated `START-HERE.md` (section 0 and the portable prompt: decisions 1–33, only 1d still open). Docs only; no code, no stage started.
+- Verified (and how): decision 33 wording is the draft the user approved; edits read back with grep.
+- Not verified: that Accessibility can pass C2, C3 and C6 (that is what 1e tests); the exact Safari setting name on this Safari version.
+- Files changed: `DECISIONS.md`, `START-HERE.md`, this file. Uncommitted on `main` (AIs commit only on stage branches; the user commits).
+- Question for the next AI: none.
+- Decision needed from the user: whether to authorize 1d (frosted look); when to run the 1e prompt.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d stopped at S1
+- Did: on the user's "a" (authorize 1d now), created branch `stage-1d`, wrote `prompts/stage-1d-frosted-look.md`, built `spikes/1d-look/` (non-activating blur panel with the spec's 90% tint, dark and light; `look --measure` unattended contrast check over white / near-black / busy backdrops; ⌃⌥Space manual mode; `pages/white|dark|busy.html` for the user's eyes). Recorded the 1d authorization in `AGENTS.md` and `START-HERE.md`. The docs edits for decision 33 (made earlier, uncommitted on `main`) travel with this branch's first commit.
+- Verified (and how): `swift build` succeeds. `look --measure` starts, builds the backdrop and panel, then stops: `screencapture` fails with "could not create image from rect", also when run directly outside the spike.
+- Not verified: everything about contrast. No measurement has run; no number exists. The cause of the capture failure is most likely missing Screen Recording permission for the app running Claude Code (inferred, not confirmed). The user's eyes test (S2) has not happened.
+- Files changed: `spikes/1d-look/*`, `prompts/stage-1d-frosted-look.md`, `AGENTS.md`, `START-HERE.md`, `DECISIONS.md` (decision 33), this file.
+- Question for the next AI: after the user grants the permission, run `cd spikes/1d-look && swift build && .build/debug/look --measure`; if the sanity check prints the "NOT valid" message, the permission is still missing.
+- Decision needed from the user: grant Screen Recording (S1) and run the S2 check; then the Codex review runs (decision 32).
