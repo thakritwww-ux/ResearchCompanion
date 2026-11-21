@@ -223,3 +223,11 @@ Template:
 - Files changed: `spikes/1d-look/out-90-panel212121/`, `out-85-panel212121/`, `START-HERE.md`, this file. The style spec table is unchanged; no decision recorded yet.
 - Question for the next AI: none.
 - Decision needed from the user: confirm whether #212121 at 90% becomes the dark panel colour (would be decision 34); S2 verdict; then Codex review and merge.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d scope correction
+- Did: the user clarified that they were only discussing transparency (tint strength), not colour. The colour experiments (`out-*-muted`, `out-*-panel*`, `--muted`, `--panel`) came from my misreading of their Notion screenshot and swatch and were not requested. Nothing was adopted: spec colours unchanged, no decision recorded. Corrected the `START-HERE.md` sentence that said the #212121 request was pending.
+- Verified (and how): re-read the files after editing. The tint-only results stand: 90% passes 30/30 (muted 5.38:1), 85% passes 30/30 (4.72:1), 80% fails (4.08:1), 70% fails four.
+- Not verified: the user's S2 verdict; how 85% looks to them.
+- Files changed: `START-HERE.md`, this file.
+- Question for the next AI: the colour flags and `out-*` folders are evidence of a detour; the reviewer may note them as out of scope but harmless (throwaway spike code, not adopted).
+- Decision needed from the user: tint for Stage 2 (90% or 85%, colour unchanged); S2 verdict; then Codex review and merge.
