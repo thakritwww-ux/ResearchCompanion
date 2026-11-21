@@ -23,7 +23,7 @@ Work only within an authorized stage. AI commits are allowed only on its stage b
 
 Portable prompt for the next chat:
 
-"Continue the Research Companion project. Read START-HERE.md, DECISIONS.md, the newest AI-NOTES.md entries and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder first. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–33); treat everything marked proposal as unapproved. Current state: Stages 0 and 1 (1a, 1b, 1c) are done and merged into main; Stage 1e (full-page capture and an unattended reliability check, decision 33) has a prompt in prompts/stage-1e-fullpage-reliability.md and has not started. Stage 1d (frosted look) is built on branch stage-1d (tint kept at 90%, decision 34); check AI-NOTES.md for the review and merge status. Check git status first; do not implement anything beyond an authorized stage."
+"Continue the Research Companion project. Read START-HERE.md, DECISIONS.md, the newest AI-NOTES.md entries and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder first. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–34); treat everything marked proposal as unapproved. Current state: Stages 0 and 1 (1a, 1b, 1c) are done and merged into main; Stage 1e (full-page capture and an unattended reliability check, decision 33) has a prompt in prompts/stage-1e-fullpage-reliability.md and has not started. Stage 1d (frosted look) is built on branch stage-1d (tint kept at 90%, decision 34); check AI-NOTES.md for the review and merge status. Check git status first; do not implement anything beyond an authorized stage."
 
 ## 1. How to work with the user (learn-build)
 
@@ -141,7 +141,7 @@ Contradictions already handled (proposals, none changes a confirmed decision): C
 5. **Pause/resume.** Research is a series of cloud calls made from the Mac; quit, sleep and lost network all interrupt it. Checkpoint granularity is undefined.
 6. **Privacy of surrounding text and attachments.** Surrounding text can include things the user did not consciously select; the preview is the only control. An attachment is shared whole.
 7. **Global shortcut conflicts** with Safari, VS Code and system shortcuts.
-8. **Frosted surface.** The 90%-opaque panel was chosen by calculation so grey text stays above 4.5:1 over any page; not measured on a real screen.
+8. **Frosted surface.** The 90%-opaque panel was chosen by calculation so grey text stays above 4.5:1 over any page; measured in Stage 1d on 22 Nov 2026 (30 of 30 contrast cases pass at 90%, tightest 5.38:1; still not judged by the user on all three pages, and Reduce Transparency was not tested).
 
 ## 4. Style spec v3 (the values behind the Tweaks; the user's chosen combination becomes the build spec)
 
@@ -276,7 +276,7 @@ Chosen: A. Claude's reasoning (C is a small later refinement, not decided). Assu
 | 4 | Refined shared components and final research UI | **Partly done:** component rules and exact token values are in section 4; rendering check and the user's style confirmation outstanding. |
 | 5 | Connected prototype and standalone previews; real walkthrough | Standalone previews done (the 18 exported images, 20 Nov). Connected prototype and walkthrough not started. |
 | 6 | Updated scope checkpoint and staged build plan with learning objectives and observable outcomes | **Draft v1 delivered (20 Nov 2026):** `claude/scope-checkpoint-and-build-plan.md` (problem, success criteria, smallest useful version, architecture questions with official-source evidence, stack comparison and recommendation, stages 0–6, verified/unverified table). Stack and first target answered 20 Nov (decisions 22–23). Includes the shared-notes files and command-line setup from section 2d as Stage 0. Stage 0 files written 20 Nov 2026; the user's review, install and Git steps outstanding. |
-| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Stage 1a, 1b and 1c done on `stage-1` (21–22 Nov 2026; 1c authorized by the user in conversation 22 Nov). 1d and Stages 2–6 not authorized yet. |
+| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Stage 1a, 1b and 1c done on `stage-1` (21–22 Nov 2026; 1c authorized by the user in conversation 22 Nov). 1d built on `stage-1d` (authorized 22 Nov 2026; tint kept at 90%, decision 34); Stages 2–6 not authorized yet. |
 
 Spec pack (the design phase's final output) status: token values ✔ (section 4), behaviour rules ✔ (section 4b), screen images ✔ (`design/screens/`, 20 Nov), staged build prompts ✘ (deliverable 6).
 

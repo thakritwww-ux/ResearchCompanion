@@ -29,28 +29,12 @@ let light = Theme(name: "light", appearance: .aqua, tint: hex(0xFFFFFF, alpha: 0
 
 // MARK: panel
 
-// --panel RRGGBB replaces the dark theme's tint colour (spec: 17181B) for the black-variants experiment.
-let panelOverride: UInt32? = {
-    let a = CommandLine.arguments
-    if let i = a.firstIndex(of: "--panel"), i + 1 < a.count { return UInt32(a[i + 1], radix: 16) }
-    return nil
-}()
-
-// --muted RRGGBB replaces the dark theme's muted text colour (spec: A3A9B4) for the lighter-text experiment.
-let mutedOverride: NSColor? = {
-    let a = CommandLine.arguments
-    if let i = a.firstIndex(of: "--muted"), i + 1 < a.count, let v = UInt32(a[i + 1], radix: 16) { return hex(v) }
-    return nil
-}()
-
 // --alpha 0.8 changes the tint strength (spec: 0.90). Output goes to out-80 etc. so the 90% evidence stays.
 let tintAlpha: CGFloat = {
     let a = CommandLine.arguments
     if let i = a.firstIndex(of: "--alpha"), i + 1 < a.count, let v = Double(a[i + 1]), v > 0, v <= 1 { return CGFloat(v) }
     return 0.90
 }()
-
-func mutedFor(_ t: Theme) -> NSColor { t.name == "dark" ? (mutedOverride ?? t.muted) : t.muted }
 
 struct Row { let label: NSTextField; let color: NSColor; let name: String }
 
@@ -83,8 +67,7 @@ func makePanel(theme: Theme, frame: NSRect) -> (NSPanel, [Row]) {
     // The 90% tint from the style spec; fully opaque when macOS "Reduce Transparency" is on (approved rule).
     let tint = NSView(frame: root.bounds)
     tint.wantsLayer = true
-    let base = (theme.name == "dark" ? panelOverride.map { hex($0) } : nil) ?? theme.tint
-    tint.layer?.backgroundColor = base.withAlphaComponent(reduceTransparency ? 1 : tintAlpha).cgColor
+    tint.layer?.backgroundColor = theme.tint.withAlphaComponent(reduceTransparency ? 1 : tintAlpha).cgColor
     tint.autoresizingMask = [.width, .height]
     root.addSubview(tint)
 
@@ -92,10 +75,10 @@ func makePanel(theme: Theme, frame: NSRect) -> (NSPanel, [Row]) {
     let specs: [(String, String, NSColor, CGFloat, CGFloat)] = [
         // name, text, colour, font size, distance of the row's top from the panel top
         ("ink", "Ink 13: the selected passage and titles", theme.ink, 13, 40),
-        ("muted", "Muted 12: source name and notes", mutedFor(theme), 12, 90),
+        ("muted", "Muted 12: source name and notes", theme.muted, 12, 90),
         ("warning", "Warning 12: file changed since read", theme.warning, 12, 140),
         ("ink", "Ink 13: lower in the panel", theme.ink, 13, 210),
-        ("muted", "Muted 12: lower in the panel", mutedFor(theme), 12, 280),
+        ("muted", "Muted 12: lower in the panel", theme.muted, 12, 280),
     ]
     for (name, text, color, size, fromTop) in specs {
         let label = NSTextField(labelWithString: text)
@@ -186,7 +169,7 @@ func worstContrast(img: NSBitmapImageRep, region: NSRect, panelFrame: NSRect, re
 }
 
 func runMeasurement() -> Int32 {
-    let outDir = tintAlpha == 0.90 && mutedOverride == nil && panelOverride == nil ? "out" : "out-\(Int((tintAlpha * 100).rounded()))" + (mutedOverride == nil ? "" : "-muted") + (panelOverride == nil ? "" : "-panel" + String(panelOverride!, radix: 16))
+    let outDir = tintAlpha == 0.90 ? "out" : "out-\(Int((tintAlpha * 100).rounded()))"
     try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
     let screen = NSScreen.screens[0]
     // A small backdrop window in the middle of the screen: covers nothing of the user's apps beyond ~10 seconds.

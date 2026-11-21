@@ -231,3 +231,34 @@ Template:
 - Files changed: `START-HERE.md`, this file.
 - Question for the next AI: the colour flags and `out-*` folders are evidence of a detour; the reviewer may note them as out of scope but harmless (throwaway spike code, not adopted).
 - Decision needed from the user: tint for Stage 2 (90% or 85%, colour unchanged); S2 verdict; then Codex review and merge.
+
+## 2026-11-22 03:33 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-1d-frosted-look.md", "branch": "stage-1d", "base": "5cbd5c8c38ce1e79c62cf4979368962da649b622", "head": "d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2", "round": 1, "verdict": "needs_user"} -->
+- Reviewed: `5cbd5c8c38ce1e79c62cf4979368962da649b622..d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2` on `stage-1d`; prompt `prompts/stage-1d-frosted-look.md`.
+- Verdict: **needs_user**. Review of 5cbd5c8..d33085c on stage-1d: the throwaway spike and Builder-reported contrast measurements support the 90% tint choice. Acceptance remains blocked by the user's S2 visual judgment over all three Safari pages. I did not run the GUI spike or observe a hardware test.
+
+### holds
+
+- `spikes/1d-look/Sources/look/main.swift:25` — The spike uses the specified 90% tint and text colours in both themes. It provides a non-activating panel, three measurement backdrops, screenshot output and a 4.5:1 check. The Builder reports 30/30 rows passing at 90%, with 5.38:1 the lowest result; this is reported evidence, not a reviewer measurement.
+
+### does not hold
+
+- `AI-NOTES.md:227` — The final handoff still says S2 needs a verdict and does not provide the prompt's final case table and reusable lesson. This leaves the milestone result hard to inspect. Append one concise final entry with the reported measurements, who verified each part, the remaining limits and the lesson.
+- `START-HERE.md:279` — The deliverables table still says Stage 1d is unauthorized, contrary to the recorded authorization and current state. Update this row and the stale risk statement at line 144 so a later Builder does not repeat the stage or treat measured contrast as wholly untested.
+- `spikes/1d-look/Sources/look/main.swift:32` — The committed --panel and --muted options remain after the user clarified that colour changes were outside the requested experiment. They add unused paths and many screenshot artifacts to a throwaway spike. Remove those options and their unadopted output sets, retaining the 90% and tint comparison evidence.
+
+### untested
+
+- `prompts/stage-1d-frosted-look.md:22` — S2 requires the user to judge the panel over white, dark and busy Safari pages. The notes report a user view over Safari but no explicit verdict for all three. This user-only check blocks acceptance; obtain and record the user's verdict.
+- `spikes/1d-look/Sources/look/main.swift:57` — The Builder reports that Reduce Transparency was off during measurement. The solid-background path when it is on has not been exercised. Record this as a remaining limit unless the user elects to test the macOS setting.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d after review round 1
+- Did: round 1 verdict was needs_user (S2). Fixed the concrete findings within scope: removed the unadopted `--panel` and `--muted` options and their `out-*-muted` / `out-*-panel*` screenshot sets (still in git history), fixed the stale Stage 1d rows and the risk-8 line in `START-HERE.md`, and wrote this summary. Rebuilt; the cleaned `look --measure` again gives 30 of 30 (evidence images restored from git, not overwritten).
+- Final case table (90% tint, spec colours; lowest contrast on the whole text line): dark theme over white ink 10.85 / muted 5.38 / warning 6.28; over near-black 13.89 / 6.89 / 8.04; over busy 11.96 / 6.08 / 7.13. Light theme over white 16.49 / 5.97 / 5.83; over near-black 15.28 / 5.53 / 5.40; over busy 15.90 / 5.74 / 5.62. Tint comparison (tightest case, dark muted over white): 85% 4.72 (30/30), 80% 4.08 (28/30), 70% 3.17 (26/30).
+- Who verified what: contrast numbers and screenshots, by the Builder (reported; the reviewer did not run the GUI). The user saw the panel over a dark Safari page (screenshots) and compared tints by eye; the user's explicit S2 verdict on the white and busy pages has not been given. Nobody has tested Reduce Transparency on, a real wallpaper or video behind the panel, the Inter font, or the panel shape.
+- Lesson: a measurement needs a check that its own conditions are clean (a stray macOS dialog produced a false failure); and answer the question the user asked, not a nearby one (the colour experiments were a detour).
+- Files changed: `spikes/1d-look/Sources/look/main.swift`, removed `out-*-muted`/`out-*-panel*`, `START-HERE.md`, this file.
+- Question for the next AI: one review round remains for `prompts/stage-1d-frosted-look.md`; run it after the user's S2 verdict (or waiver).
+- Decision needed from the user: S2 verdict on white and busy pages (or waive it); then round 2 and your merge decision for `stage-1d`.
