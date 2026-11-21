@@ -4,7 +4,7 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 1 (spikes 1a Safari summon, 1b Safari capture, 1c VS Code) is **finished on branch `stage-1` (22 Nov 2026)** and both automatic Codex review rounds are used (decision 32; round 2 verdict: changes_needed, one finding: this paragraph was stale, fixed afterwards as a docs-only change that no reviewer has seen). Next action is the user's: (1) read the Stage 1 report; (2) decide whether to merge `stage-1` into `main` (user only); (3) decide whether to authorize 1d (frosted look) and whether to fix the Safari address-bar focus limit. No further automatic review and no next stage until the user says so.
+Stage 1 (spikes 1a Safari summon, 1b Safari capture, 1c VS Code) is **finished and merged into `main` by the user (22 Nov 2026)**. Next: Stage 1e, full-page capture and a reliability check that runs without the user (prompt `prompts/stage-1e-fullpage-reliability.md`, written 22 Nov; the user said yes to this test; it starts when the user runs the prompt). Still open from Stage 1: whether to authorize 1d (frosted look); the Safari address-bar focus limit is folded into 1e (case C6).
 
 Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are done on branch `stage-1` (21 Nov 2026): both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next: see the paragraph above. Stage 1c (VS Code spike, commit `a3c0130`) was authorized by the user in conversation on 22 Nov 2026 and passed their test (editor selection, diagnostics and terminal selection via the clipboard route). The user chose Accessibility for Safari capture (decision 31). Stage 1d (look) and Stage 2 are not started and need the user's yes.
 
@@ -23,7 +23,7 @@ Work only within an authorized stage. AI commits are allowed only on its stage b
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–32); treat everything marked proposal as unapproved. Stages 0, 1a, 1b and 1c are done (branch stage-1). Follow the automatic milestone handoff in AGENTS.md (decision 32); see AI-NOTES.md for setup validation and current results. Do not implement the application beyond an authorized stage."
+"Continue the Research Companion project. Read START-HERE.md, DECISIONS.md, the newest AI-NOTES.md entries and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder first. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–32); treat everything marked proposal as unapproved. Current state: Stages 0 and 1 (1a, 1b, 1c) are done and merged into main; Stage 1e (full-page capture and an unattended reliability check) has a prompt in prompts/stage-1e-fullpage-reliability.md and has not started. Open for me: whether to record 'capture must work reliably without my help, checked by an automatic test' as a decision; whether to authorize 1d (frosted look). Check git status first; do not implement anything beyond an authorized stage."
 
 ## 1. How to work with the user (learn-build)
 

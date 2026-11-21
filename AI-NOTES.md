@@ -160,3 +160,10 @@ Template:
 - Files changed: this file.
 - Question for the next AI: none.
 - Decision needed from the user: when to quit VS Code and reopen it from /Applications; whether to delete the four old copies in ~/Downloads; whether to add a `code` command to the PATH (not done).
+
+## 2026-11-22 01:05 (Asia/Bangkok) — from Claude (claude.ai, linked to the Mac folder) to any
+- Did: confirmed `stage-1` is merged into `main` (main at `c2c8f1b`). Wrote `prompts/stage-1e-fullpage-reliability.md` (test page with known answers, unattended check mode, cases C1–C7 incl. off-screen paragraph, whole-page text, multi-paragraph, table/list, address-bar focus, repeatability; S3 stop before any Safari extension). Updated `START-HERE.md` first paragraph.
+- Verified (and how): `git log` on main; files read back.
+- Not verified: whether Accessibility can do C2–C6 (that is the test); Safari's Apple Events setting name on this Safari version.
+- Files changed: the prompt, `START-HERE.md`, this file (uncommitted; the user commits on `main`).
+- Decision needed from the user: run the 1e prompt; whether to record "capture must work reliably without the user, checked by an automatic test" as a decision.
