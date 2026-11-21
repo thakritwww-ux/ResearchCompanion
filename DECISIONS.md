@@ -71,3 +71,8 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 31. (21 Nov 2026) Safari capture approach: **macOS Accessibility** (option A), not a Safari web extension. The user answered "id go with a" after the Stage 1 report.
    Reason: it already worked in the 1b test (exact selection and its paragraph), needs only one macOS permission, and adds no Xcode extension project.
    Known limits, accepted for now: relies on WebKit attributes Apple does not document; the paragraph lookup needs the selection start on screen; a selection across paragraphs returns only the first paragraph's text; the edge cases were not tested by the user. Revisit (switch to a Safari extension, a new decision that names this one) if these limits bite in daily use or a Safari update breaks the lookup.
+
+## Added 21 Nov 2026 (automatic review handoff)
+
+32. (21 Nov 2026) Extends 29–30. The user approved an automatic milestone handoff: Claude Code finishes and tests an authorized milestone, commits on the stage branch, pauses editing and calls Codex directly through the CLI. Codex reviews committed work against the shared checklist; the wrapper appends its findings to `AI-NOTES.md`. Claude may fix findings within the approved scope and request one final review (maximum two rounds per milestone). Scope or decision changes, permissions, user-only tests and failures stop for the user. The pipeline ends with a teaching summary and the user's merge decision; no automatic merge, push or next stage.
+   Reason: avoid manually carrying each review between tools while keeping the independent reviewer, bounded usage and the user's control. Approval was given directly in the Codex chat ("yep" to setting up this sequence), not inferred from another AI's note.

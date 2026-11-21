@@ -1,6 +1,6 @@
 # Build prompt — Stage 1: Safari feasibility spikes (1a summon, 1b capture)
 
-Written 20 Nov 2026 by Claude (planner, claude.ai). For Claude Code as the Builder in this folder. Starting a session with this prompt is the user's authorization for Stage 1a and 1b only (decision 30: autonomous within a stage).
+Written 20 Nov 2026 by Claude (planner, claude.ai). For Claude Code as the Builder in this folder. Starting a session with this prompt is the user's authorization for Stage 1a and 1b only (decision 30: autonomous within a stage). Stage 1c was added by the user's explicit yes in conversation on 22 Nov 2026; 1d is not authorized.
 
 ## Before you start
 
@@ -34,6 +34,12 @@ Stop points (wait for the user):
 - If Accessibility gives the selection but not the paragraph: stop at S3. Explain the alternative (a small Safari web extension that reads the page; needs an Xcode project and the user to allow unsigned extensions in Safari's settings) and its costs. Build it only if the user says yes.
 - S2 test for the user: select part of a sentence in a long article, press the shortcut. Pass = the panel shows the exact selection and the paragraph it sits in.
 
+## 1c — VS Code (added 22 Nov 2026; question: can an extension read the editor selection, the file's errors and the terminal selection?)
+
+- In `spikes/1c-vscode/`: a plain-JS extension with no dependencies. A key (ctrl+alt+r) writes the three readings to an Output channel.
+- Terminal text through the stable command `workbench.action.terminal.copySelection` plus the clipboard (previous clipboard text restored); the proposed `Terminal.selection` API needs VS Code Insiders and is not tested.
+- S2 test for the user: open the sample, select line 3, run `python3 scores.py`, select the error in the terminal, press the key. Pass = all three appear.
+
 ## Finish: report to the user (plain language, teaching)
 
 1. What was built, file by file, one line each, and why each part is needed.
@@ -43,4 +49,4 @@ Stop points (wait for the user):
 5. The Apple documentation pages behind the key choices, so the user can check them.
 6. One reusable lesson from this stage, in a sentence.
 
-Then append one entry to `AI-NOTES.md` (template at its top), naming the last commit on `stage-1`. Do not start Stage 2.
+Then append one entry to `AI-NOTES.md` (template at its top), naming the last commit on `stage-1`. Once any capture-approach decision has been answered, commit the report on `stage-1` and run `python3 scripts/milestone_review.py prompts/stage-1-safari-spikes.md`. Follow the automatic handoff in `AGENTS.md` (decision 32): at most two review rounds, fixes only within 1a–1c, then stop for the user's merge decision. Do not start Stage 2.

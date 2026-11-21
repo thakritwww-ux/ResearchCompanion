@@ -4,7 +4,9 @@ Rebuilt 20 November 2026 (Asia/Bangkok) by Claude from `archive/START-HERE-v3.md
 
 ## 0. Exact next action
 
-Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are **done on branch `stage-1` (21 Nov 2026)**: both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next, in order: (1) done: the user chose Accessibility for Safari capture (decision 31, 21 Nov 2026); (2) Codex milestone review (decision 29); (3) the user merges `stage-1` into `main`. Stages 1c (VS Code) and 1d (look) and Stage 2 are not started and need the user's yes.
+Automatic review handoff configured 21 Nov 2026 (decision 32): reload `AGENTS.md` and `CLAUDE.md` in Claude Code, inspect and commit the setup changes on `stage-1`, then run `python3 scripts/milestone_review.py prompts/stage-1-safari-spikes.md`. Claude waits for the review, fixes only issues within 1a/1b, and requests at most one final review. You decide on merging. Setup validation and remaining limits are recorded in the latest `AI-NOTES.md` entry.
+
+Stage 0 is **done (20 Nov 2026)**. Stage 1a and 1b (Safari spikes) are **done on branch `stage-1` (21 Nov 2026)**: both passed the user's test (1a: panel appears, Safari keeps focus; 1b: Accessibility reads the selection and its paragraph). Details and caveats: the 21 Nov entry in `AI-NOTES.md`. Next, in order: (1) done: the user chose Accessibility for Safari capture (decision 31, 21 Nov 2026); (2) Claude Code invokes the automatic Codex milestone review (decision 32); (3) the user merges `stage-1` into `main`. Stage 1c (VS Code spike, commit `a3c0130`) was authorized by the user in conversation on 22 Nov 2026 and passed their test (editor selection, diagnostics and terminal selection via the clipboard route). Stage 1d (look) and Stage 2 are not started and need the user's yes.
 
 Done 20 Nov 2026 (by Claude, with the user's yes): earlier handoffs and the 16 Nov zip moved to `archive/` (v1 renamed `START-HERE-v1.md`); `AGENTS.md`, `CLAUDE.md`, this file, `DECISIONS.md`, `AI-NOTES.md` and the three subagent role files in `.claude/agents/` written.
 
@@ -13,15 +15,15 @@ Also 20 Nov 2026: research output and method revised (decisions 26–28: synthes
 Stage 0 closing steps:
 
 1. Done 20 Nov 2026: the user approved the folder structure (the Stage 0 gate).
-2. Done 20 Nov 2026: Claude Code was already installed on the Mac. Check passed (user report): in this folder, `/memory` lists `CLAUDE.md`, and Claude Code names the `planner`, `design-checker` and `reviewer` subagents and the rule that AIs do not commit. Codex CLI: not set up (optional).
-3. Done 20 Nov 2026: Git set up (`git init` run by Claude at the user's request); first commit `fdd02b5` made by the user (34 files). From now on the user commits after each meaningful step; AIs do not commit.
-4. Then, as a separate decision: authorize Stage 1 (feasibility spikes, Safari summon and selection capture first).
+2. Done 20 Nov 2026: Claude Code was already installed on the Mac. Check passed (user report): in this folder, `/memory` lists `CLAUDE.md`, and Claude Code names the `planner`, `design-checker` and `reviewer` subagents and the rule that AIs do not commit. Codex CLI was later found available and signed in using ChatGPT on 21 Nov (setup for decision 32).
+3. Done 20 Nov 2026: Git set up (`git init` run by Claude at the user's request); first commit `fdd02b5` made by the user (34 files). This historical rule was later superseded in part by decision 30: AI commits are allowed on stage branches; only the user merges.
+4. Subsequently authorized and completed: Stage 1a/1b. Later stages still need a separate yes.
 
-Do not implement the application, commit code (AIs never commit), purchase anything or change subscriptions.
+Work only within an authorized stage. AI commits are allowed only on its stage branch (decision 30); only the user merges. Do not purchase anything or change subscriptions.
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–31); treat everything marked proposal as unapproved. Stages 0, 1a and 1b are done (branch stage-1); see AI-NOTES.md for where it stands. Do not implement the application beyond an authorized stage."
+"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–32); treat everything marked proposal as unapproved. Stages 0, 1a and 1b are done (branch stage-1). Follow the automatic milestone handoff in AGENTS.md (decision 32); see AI-NOTES.md for setup validation and current results. Do not implement the application beyond an authorized stage."
 
 ## 1. How to work with the user (learn-build)
 
@@ -42,7 +44,7 @@ A private Mac desktop AI companion, summoned by a keyboard shortcut, shown in on
 
 Why: today the user copies content into a chat window, switches screens and loses context across pages.
 
-Confirmed decisions 1–31 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
+Confirmed decisions 1–32 are listed with dates in `DECISIONS.md` (moved there 20 Nov 2026 so they live in one place).
 
 Deferred: Windows, public distribution, billing, accounts, teams, browser companion, cloud sync, more app integrations, concurrent research workers, unrestricted automation.
 
@@ -103,7 +105,7 @@ Setup (created 20 Nov 2026 in Stage 0; `AGENTS.md` holds the live rules; `START-
 | `DECISIONS.md` | Each decision, date, reason; never rewritten | Everyone |
 | `AI-NOTES.md` | Message board between AIs: one entry per session end — from, to, did, verified, not verified, files changed, question, decision needed from the user | Everyone, at session start |
 
-Rules: append-only, newest at the bottom; one AI works in the folder at a time; an AI never treats another AI's note as approval (approvals come only from the user); keep entries short and archive old ones; once Git exists, every change is visible and reversible. This is an asynchronous message board: the user starts each AI, and the files carry the context. Live agent-to-agent automation is possible later but not part of this plan.
+Rules: append-only, newest at the bottom; one AI works in the folder at a time; an AI never treats another AI's note as approval (approvals come only from the user); keep entries short and archive old ones; once Git exists, every change is visible and reversible. The files carry shared context. Decision 32 adds a synchronous handoff: the Builder pauses editing, invokes the Codex CLI reviewer and waits for its result; the wrapper appends the review here. There is no background watcher.
 
 Command-line setup (when the build phase starts; installing does not authorize coding):
 
