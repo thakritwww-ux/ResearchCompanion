@@ -65,6 +65,7 @@ func capture() -> String {
     }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
     guard let focused = attr(ax, kAXFocusedUIElementAttribute) else { return "Safari gave no focused element.\n" + trace }
+    guard CFGetTypeID(focused) == AXUIElementGetTypeID() else { return "Safari's focused element was not an Accessibility element.\n" + trace }
     let el = focused as! AXUIElement
     var names: CFArray?
     AXUIElementCopyAttributeNames(el, &names)
@@ -86,11 +87,14 @@ func capture() -> String {
     var paragraph: String?
     if let range, let b = param(el, "AXBoundsForTextMarkerRange", range) {
         var r = CGRect.zero
-        AXValueGetValue(b as! AXValue, .cgRect, &r)
-        var pt = CGPoint(x: r.minX + 2, y: r.minY + 4)
-        if let pv = AXValueCreate(.cgPoint, &pt), let marker = param(el, "AXTextMarkerForPosition", pv),
-           let pr = param(el, "AXParagraphTextMarkerRangeForTextMarker", marker) {
-            paragraph = param(el, "AXStringForTextMarkerRange", pr) as? String
+        if CFGetTypeID(b) == AXValueGetTypeID(), AXValueGetValue(b as! AXValue, .cgRect, &r) {
+            var pt = CGPoint(x: r.minX + 2, y: r.minY + 4)
+            if let pv = AXValueCreate(.cgPoint, &pt), let marker = param(el, "AXTextMarkerForPosition", pv),
+               let pr = param(el, "AXParagraphTextMarkerRangeForTextMarker", marker) {
+                paragraph = param(el, "AXStringForTextMarkerRange", pr) as? String
+            }
+        } else {
+            trace += "AXBoundsForTextMarkerRange: value was not a rectangle\n"
         }
     }
     out += "PARAGRAPH:\n\(paragraph ?? "(not available)")\n"

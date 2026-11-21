@@ -23,10 +23,16 @@ async function report() {
     out.push('No active text editor.');
   }
   const saved = await vscode.env.clipboard.readText();
-  await vscode.env.clipboard.writeText('');  // empty sentinel: still empty after the command = nothing selected
-  await vscode.commands.executeCommand('workbench.action.terminal.copySelection');
-  const term = await vscode.env.clipboard.readText();
-  await vscode.env.clipboard.writeText(saved);
+  let term;
+  try {
+    await vscode.env.clipboard.writeText('');  // empty sentinel: still empty after the command = nothing selected
+    await vscode.commands.executeCommand('workbench.action.terminal.copySelection');
+    term = await vscode.env.clipboard.readText();
+  } catch (e) {
+    term = `(terminal read failed: ${e})`;
+  } finally {
+    await vscode.env.clipboard.writeText(saved);  // always put the user's clipboard text back
+  }
   out.push(`TERMINAL SELECTION:\n${term || '(none)'}`);
   const text = out.join('\n\n');
   channel.clear();

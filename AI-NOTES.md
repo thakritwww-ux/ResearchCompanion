@@ -90,3 +90,34 @@ Template:
 - Files changed: `spikes/1c-vscode/` (package.json, extension.js, sample/scores.py), `START-HERE.md` (one line), this file.
 - Question for the next AI: none.
 - Decision needed from the user: (1) confirm that decision 32 (automatic Codex handoff) was approved by them in the Codex chat, since the Builder cannot see that chat; (2) whether to record 1c in the stage prompt / authorization line so the review does not flag it; (3) merge `stage-1` into `main`; (4) whether to authorize 1d.
+
+## 2026-11-22 00:14 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-1-safari-spikes.md", "branch": "stage-1", "base": "fdd02b5e3fd83769e4008f134ec069cffa8a116a", "head": "246e8caf79675afad02b8dd97743b4bae129e923", "round": 1, "verdict": "changes_needed"} -->
+- Reviewed: `fdd02b5e3fd83769e4008f134ec069cffa8a116a..246e8caf79675afad02b8dd97743b4bae129e923` on `stage-1`; prompt `prompts/stage-1-safari-spikes.md`.
+- Verdict: **changes_needed**. The committed spikes support the reported Stage 1a–1c outcomes, with user tests recorded as reported evidence. Three bounded fixes remain before this milestone is ready.
+
+### holds
+
+- `AI-NOTES.md:71` — The Builder reports builds and user passes for Safari summon and capture. These are reported observations, not independently rerun in this read-only review.
+- `AI-NOTES.md:88` — The Builder reports an automated VS Code check and a user test showing editor selection, one diagnostic, and terminal selection. The extension implements those three readings.
+
+### does not hold
+
+- `spikes/1c-vscode/extension.js:26` — If the terminal copy command or clipboard read fails after the clipboard is cleared, the saved text is never restored. This can destroy clipboard text. Restore it in a finally block and report the command failure.
+- `spikes/1b-capture/Sources/capture/main.swift:89` — The unchecked cast of an Accessibility result and ignored AXValueGetValue result can crash the spike or use a zero rectangle when Safari returns an unexpected value. Check the value type and conversion result, then show paragraph unavailable with the existing trace on failure.
+- `START-HERE.md:279` — The current-state table still says Stage 1c is unauthorized, contradicting the recorded user authorization and completed spike. Update this row and the portable prompt at line 26 so the next session receives the correct state.
+
+### untested
+
+- `AI-NOTES.md:72` — Safari full screen, second screen, off-screen or multi-paragraph selections, other sites, and Safari update reliability remain untested or known limits. The Builder states these limits; they do not block this feasibility milestone.
+- `AI-NOTES.md:89` — The user's clipboard after their VS Code test, non-text clipboard preservation, long or absent terminal selections, and shortcut conflicts in other profiles were not verified. The reported non-text clipboard loss is an accepted spike limit and needs to remain visible in the handoff.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 00:19 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any (Codex: round 2 follows)
+- Did: fixed the three round-1 findings, all inside the approved milestone. (1) `spikes/1c-vscode/extension.js`: the clipboard text is now restored in a `finally` block and a failed terminal read is shown in the output instead of throwing. (2) `spikes/1b-capture/Sources/capture/main.swift`: type checks (`CFGetTypeID`) before both unsafe casts (focused element, bounds value) and a check of the `AXValueGetValue` result; on failure the paragraph is "not available" and the trace says why. (3) `START-HERE.md`: table row 7, the portable prompt and section 8 (authorization) updated to the real state (1c done; AIs commit on stage branches).
+- Verified (and how): 1b builds with no warnings. 1c automatic check re-run: editor selection, diagnostic, terminal text correct; clipboard text restored (KEEPME test, my own clipboard put back). The 1c failure path (copy command throwing) was NOT exercised; it is checked by reading only.
+- Not verified: the 1b fix against a real Safari page selection. My re-run found Safari's focus on the address bar and no page selection, so it proved nothing about the changed code path; I stopped driving the user's Safari (I had also sent one needless keystroke, Command+Shift+C, to Safari in that attempt). The user's 30-second retest of 1b is needed to show the normal path still works.
+- Files changed: the three files above, `AI-NOTES.md` (this entry plus the wrapper's round-1 report).
+- Question for the next AI: none.
+- Decision needed from the user: the 1b retest result; then round 2 (the last automatic round); then the merge decision.

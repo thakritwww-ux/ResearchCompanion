@@ -23,7 +23,7 @@ Work only within an authorized stage. AI commits are allowed only on its stage b
 
 Portable prompt for the next chat:
 
-"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–32); treat everything marked proposal as unapproved. Stages 0, 1a and 1b are done (branch stage-1). Follow the automatic milestone handoff in AGENTS.md (decision 32); see AI-NOTES.md for setup validation and current results. Do not implement the application beyond an authorized stage."
+"Continue this project from START-HERE.md, DECISIONS.md, AI-NOTES.md and scope-checkpoint-and-build-plan.md in the ResearchCompanion folder. Teach me using the learn-build approach in AGENTS.md. Preserve confirmed decisions (1–32); treat everything marked proposal as unapproved. Stages 0, 1a, 1b and 1c are done (branch stage-1). Follow the automatic milestone handoff in AGENTS.md (decision 32); see AI-NOTES.md for setup validation and current results. Do not implement the application beyond an authorized stage."
 
 ## 1. How to work with the user (learn-build)
 
@@ -276,7 +276,7 @@ Chosen: A. Claude's reasoning (C is a small later refinement, not decided). Assu
 | 4 | Refined shared components and final research UI | **Partly done:** component rules and exact token values are in section 4; rendering check and the user's style confirmation outstanding. |
 | 5 | Connected prototype and standalone previews; real walkthrough | Standalone previews done (the 18 exported images, 20 Nov). Connected prototype and walkthrough not started. |
 | 6 | Updated scope checkpoint and staged build plan with learning objectives and observable outcomes | **Draft v1 delivered (20 Nov 2026):** `claude/scope-checkpoint-and-build-plan.md` (problem, success criteria, smallest useful version, architecture questions with official-source evidence, stack comparison and recommendation, stages 0–6, verified/unverified table). Stack and first target answered 20 Nov (decisions 22–23). Includes the shared-notes files and command-line setup from section 2d as Stage 0. Stage 0 files written 20 Nov 2026; the user's review, install and Git steps outstanding. |
-| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Stage 1a and 1b done on `stage-1` (21 Nov 2026). 1c, 1d and Stages 2–6 not authorized yet. |
+| 7 | Only after the user moves to implementation: choose stack and providers, run small feasibility tests (Safari capture first, then VS Code edits, then frosted surface), build in stages | Stage 1a, 1b and 1c done on `stage-1` (21–22 Nov 2026; 1c authorized by the user in conversation 22 Nov). 1d and Stages 2–6 not authorized yet. |
 
 Spec pack (the design phase's final output) status: token values ✔ (section 4), behaviour rules ✔ (section 4b), screen images ✔ (`design/screens/`, 20 Nov), staged build prompts ✘ (deliverable 6).
 
@@ -284,4 +284,4 @@ The project is not complete. Each future session should report which rows change
 
 ## 8. Authorization
 
-Design, planning and Stage 0 setup files (approved 20 Nov 2026). No application implementation, public release, purchases, plan upgrades or subscription changes. Git: the user runs `git init` and commits (decision 25); AIs do not commit. Stage 1 needs a separate yes.
+Design, planning, Stage 0 setup files (20 Nov 2026), Stage 1a/1b spikes (21 Nov, via the stage prompt) and Stage 1c (the user's yes in conversation, 22 Nov). No application code beyond an authorized stage, public release, purchases, plan upgrades or subscription changes. Git: AIs may commit only on a stage branch and only the user merges (decision 30). Stage 1d and later stages each need a separate yes.
