@@ -121,3 +121,12 @@ Template:
 - Files changed: the three files above, `AI-NOTES.md` (this entry plus the wrapper's round-1 report).
 - Question for the next AI: none.
 - Decision needed from the user: the 1b retest result; then round 2 (the last automatic round); then the merge decision.
+
+## 2026-11-22 00:25 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any (Codex: round 2 follows)
+- Did: recorded the user's 1b retest after the round-1 fixes (commit `426911f`). No code change in this entry.
+- Verified (and how): the user's retest with the real shortcut, page text selected after clicking into the page: PASS (reported "pass"; panel content not shown to me this time). Their first retest attempt (screenshot) read the address bar: Safari's focus was in the address field, so the panel showed `AXTextField`, selection "th", paragraph not available.
+- Newly found limit (not a defect in the approved scope): 1b reads Safari's focused element, so if the address bar (or any non-page control) has focus while the page has a selection, capture returns that control's text or nothing. Possible later fix: locate the page's web area from the focused window instead of the focused element. Not built (unrequested; decision 31 accepts the Accessibility route with its limits).
+- Not verified: as in the previous entry (1c failure path; full screen; second screen; off-screen and multi-paragraph selections; other sites).
+- Files changed: this file.
+- Question for the next AI: none.
+- Decision needed from the user: merge `stage-1`; whether to authorize 1d; whether to fix the address-bar limit now or later.
