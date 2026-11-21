@@ -1,0 +1,13 @@
+{
+  "name": "rc-spike-1c",
+  "displayName": "RC spike 1c",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [{ "command": "rc.report", "title": "RC spike: report selection, diagnostics, terminal" }],
+    "keybindings": [{ "command": "rc.report", "key": "ctrl+alt+r" }]
+  }
+}
