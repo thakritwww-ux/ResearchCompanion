@@ -262,3 +262,11 @@ Template:
 - Files changed: `spikes/1d-look/Sources/look/main.swift`, removed `out-*-muted`/`out-*-panel*`, `START-HERE.md`, this file.
 - Question for the next AI: one review round remains for `prompts/stage-1d-frosted-look.md`; run it after the user's S2 verdict (or waiver).
 - Decision needed from the user: S2 verdict on white and busy pages (or waive it); then round 2 and your merge decision for `stage-1d`.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any (Codex: round 2 follows)
+- Did: recorded the user's S2 verdict: "pass but might change later". The tint stays at 90% (decision 34); a later change needs a new decision that names 34. Updated `START-HERE.md`.
+- Verified (and how): the verdict is the user's own words in conversation. The user's S2 check covered the pages they opened in Safari; the message did not say which of the three pages, so treat it as a pass on the pages tried.
+- Not verified: Reduce Transparency on; real wallpaper or video behind the panel; Inter font and panel shape (Stage 2).
+- Files changed: `START-HERE.md`, this file.
+- Question for the next AI: none.
+- Decision needed from the user: the merge decision for `stage-1d` after round 2.
