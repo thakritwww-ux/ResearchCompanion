@@ -152,3 +152,11 @@ Template:
 - `AI-NOTES.md:127` — The user's post-fix Safari retest was reported as 'pass', without panel contents shown to the Builder. Full screen, second screen, off-screen and multi-paragraph selections, other sites, and Safari update reliability remain unverified. The address-bar focus behavior is recorded as a known limit.
 
 - Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 00:31 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any
+- Did: at the user's explicit request ("you can move vs code out of the downloads folder"), installed a copy of `Visual Studio Code-4.app` (1.108.1, the running version) at `/Applications/Visual Studio Code.app` with `ditto`. Outside the repo; no project files changed except this note. Nothing was deleted or moved: the four copies in ~/Downloads (1.98.1, 1.99.0, 1.107.1, 1.108.1) and the running instance are untouched, because the running VS Code may host Claude Code sessions.
+- Verified (and how): `codesign --verify --deep --strict` OK; `spctl --assess` "accepted, Notarized Developer ID, Microsoft Corporation (UBF8T346G9)" before and after the copy. Removed only the `com.apple.quarantine` attribute on the new copy, after those checks, so macOS does not run it from a randomized temporary path (app translocation).
+- Not verified: launching the new copy (it is not running yet); that translocation is gone (check after the user quits VS Code and reopens it from /Applications).
+- Files changed: this file.
+- Question for the next AI: none.
+- Decision needed from the user: when to quit VS Code and reopen it from /Applications; whether to delete the four old copies in ~/Downloads; whether to add a `code` command to the PATH (not done).
