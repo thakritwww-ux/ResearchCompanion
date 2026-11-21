@@ -81,3 +81,8 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 33. (22 Nov 2026) Context capture must work reliably without the user's help, shown by an automatic check against a fixed test page with known expected results; the check can be re-run after Safari or macOS updates. First-time OS permissions remain manual. Revisit decision 31 only if this check cannot be passed with Accessibility.
    Reason: capture is the input to every answer; a silent failure after a Safari update would corrupt everything built on it, and a test with known answers makes that failure visible. Limits stated up front: the check covers a fixed local page, not every website; driving Safari automatically needs the "Allow JavaScript from Apple Events" setting, for the test only. The user answered "yes, record it as decision 33" to the draft wording above.
+
+## Added 22 Nov 2026 (Stage 1d result)
+
+34. (22 Nov 2026) The frosted panel keeps the 90% tint from the style spec; the panel colour is unchanged. The user answered "keep 190%" to the options (read as 90%, since a tint cannot exceed 100%; stated in the reply and not contradicted). Measured in Stage 1d: 30 of 30 contrast cases pass at 90% (tightest 5.38:1, muted text on a white page); 85% also passes (4.72:1), 80% fails (4.08:1).
+   Reason: the visible gain from 85% was small on the pages tried and its margin over 4.5:1 is thinner. The 4.5:1 rule (18 Nov) stays.
