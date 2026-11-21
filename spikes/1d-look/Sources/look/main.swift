@@ -29,6 +29,13 @@ let light = Theme(name: "light", appearance: .aqua, tint: hex(0xFFFFFF, alpha: 0
 
 // MARK: panel
 
+// --panel RRGGBB replaces the dark theme's tint colour (spec: 17181B) for the black-variants experiment.
+let panelOverride: UInt32? = {
+    let a = CommandLine.arguments
+    if let i = a.firstIndex(of: "--panel"), i + 1 < a.count { return UInt32(a[i + 1], radix: 16) }
+    return nil
+}()
+
 // --muted RRGGBB replaces the dark theme's muted text colour (spec: A3A9B4) for the lighter-text experiment.
 let mutedOverride: NSColor? = {
     let a = CommandLine.arguments
@@ -76,7 +83,8 @@ func makePanel(theme: Theme, frame: NSRect) -> (NSPanel, [Row]) {
     // The 90% tint from the style spec; fully opaque when macOS "Reduce Transparency" is on (approved rule).
     let tint = NSView(frame: root.bounds)
     tint.wantsLayer = true
-    tint.layer?.backgroundColor = theme.tint.withAlphaComponent(reduceTransparency ? 1 : tintAlpha).cgColor
+    let base = (theme.name == "dark" ? panelOverride.map { hex($0) } : nil) ?? theme.tint
+    tint.layer?.backgroundColor = base.withAlphaComponent(reduceTransparency ? 1 : tintAlpha).cgColor
     tint.autoresizingMask = [.width, .height]
     root.addSubview(tint)
 
@@ -178,7 +186,7 @@ func worstContrast(img: NSBitmapImageRep, region: NSRect, panelFrame: NSRect, re
 }
 
 func runMeasurement() -> Int32 {
-    let outDir = tintAlpha == 0.90 && mutedOverride == nil ? "out" : "out-\(Int((tintAlpha * 100).rounded()))" + (mutedOverride == nil ? "" : "-muted")
+    let outDir = tintAlpha == 0.90 && mutedOverride == nil && panelOverride == nil ? "out" : "out-\(Int((tintAlpha * 100).rounded()))" + (mutedOverride == nil ? "" : "-muted") + (panelOverride == nil ? "" : "-panel" + String(panelOverride!, radix: 16))
     try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
     let screen = NSScreen.screens[0]
     // A small backdrop window in the middle of the screen: covers nothing of the user's apps beyond ~10 seconds.

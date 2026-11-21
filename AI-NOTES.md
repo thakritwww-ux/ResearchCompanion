@@ -207,3 +207,11 @@ Template:
 - Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-80-muted|out-70-muted/`, `START-HERE.md`, this file. Style spec unchanged.
 - Question for the next AI: none.
 - Decision needed from the user: tint and muted colour to carry into Stage 2 (keep 90% and A3A9B4, or a lower tint with lighter muted text); S2 verdict; then the Codex review and merge.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d black-variants experiment
+- Did: the user pasted a screenshot of Notion Calendar (dark) and asked to "try the black variants from the notion tab". I could not open Notion (connector not authorized), so I interpreted it as: neutral black panel colours instead of the blue-tinged graphite #17181B. Sampled the screenshot (neutral greys: main #212121, sidebar #2B2B2B, buttons #454545). Added `--panel RRGGBB` (dark theme tint colour) to `look`; measured #212121 and #000000 at several tints, with the spec muted colour #A3A9B4.
+- Verified (and how): by me, same 30-row method; looked at `out-80-panel0/dark-white.png` and `dark-busy.png`. Results (dark over white, tightest muted): #000000 @0.80: 30/30, ink 11.90, muted 5.90, warning 6.89; @0.75: 30/30, muted 5.02; @0.70: 27/30, muted 4.32 fails, light-theme warning 4.45 fails; @0.60: 24/30. #212121 @0.80: 27/30, muted 3.60, warning 4.20 fail. The light theme starts to fail at 0.70 whatever the dark colour (light theme was not given its own override). Several runs were flagged invalid by the screenshot sanity check (something on screen at the backdrop corner) and were rerun; invalid numbers were discarded.
+- Not verified: which "black variants" the user meant (assumption above); how it looks to the user; Reduce Transparency on; the light theme's own best tint.
+- Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-80-panel0|out-75-panel0|out-70-panel0|out-60-panel0|out-80-panel212121/`, `START-HERE.md`, this file. Style spec unchanged.
+- Question for the next AI: none.
+- Decision needed from the user: tint and panel colour for Stage 2 (spec 90% graphite, or about 80% pure black as a proposal); S2 verdict; then the Codex review and merge.
