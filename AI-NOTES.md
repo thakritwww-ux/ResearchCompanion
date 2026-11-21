@@ -215,3 +215,11 @@ Template:
 - Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-80-panel0|out-75-panel0|out-70-panel0|out-60-panel0|out-80-panel212121/`, `START-HERE.md`, this file. Style spec unchanged.
 - Question for the next AI: none.
 - Decision needed from the user: tint and panel colour for Stage 2 (spec 90% graphite, or about 80% pure black as a proposal); S2 verdict; then the Codex review and merge.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d: the user's #212121 shade
+- Did: the user pasted a flat swatch and asked "can we go with this shade". Sampled it: #212121 (same as Notion Calendar's main surface). Measured it as the dark panel colour at 90% and 85% tint (spec muted colour kept).
+- Verified (and how): by me, same 30-row method. #212121 @0.90: 30/30, dark over white ink 9.34, muted 4.63, warning 5.40. @0.85: 28/30, muted 4.07 fails. Earlier: @0.80 fails (muted 3.60). Spec graphite #17181B @0.90 had muted 5.38, so this shade costs margin.
+- Not verified: how it looks to the user on real pages; whether the swatch was meant as the tint colour or as the final rendered colour (assumed tint colour); light theme unchanged.
+- Files changed: `spikes/1d-look/out-90-panel212121/`, `out-85-panel212121/`, `START-HERE.md`, this file. The style spec table is unchanged; no decision recorded yet.
+- Question for the next AI: none.
+- Decision needed from the user: confirm whether #212121 at 90% becomes the dark panel colour (would be decision 34); S2 verdict; then Codex review and merge.
