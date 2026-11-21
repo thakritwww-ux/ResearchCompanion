@@ -143,21 +143,21 @@ func capture(_ r: NSRect, to path: String) -> NSBitmapImageRep? {
 }
 
 /// Lowest contrast between `text` and any pixel inside `rect` (panel coordinates) of the capture.
-func worstContrast(img: NSBitmapImageRep, region: NSRect, panelFrame: NSRect, rect: NSRect, text: NSColor) -> (worst: Double, meanBg: Double) {
+func worstContrast(img: NSBitmapImageRep, region: NSRect, panelFrame: NSRect, rect: NSRect, text: NSColor) -> (worst: Double, spread: Double) {
     let scale = CGFloat(img.pixelsWide) / region.width
     // rect (bottom-left origin, panel coords) -> pixels (top-left origin, region coords)
     let x0 = Int((panelFrame.minX - region.minX + rect.minX) * scale)
     let x1 = Int((panelFrame.minX - region.minX + rect.maxX) * scale)
     let yTop = Int((region.maxY - (panelFrame.minY + rect.maxY)) * scale)
     let yBot = Int((region.maxY - (panelFrame.minY + rect.minY)) * scale)
-    var worst = Double.infinity, sum = 0.0, n = 0.0
+    var worst = Double.infinity, lo = Double.infinity, hi = 0.0
     for y in stride(from: max(yTop, 0), to: min(yBot, img.pixelsHigh), by: 2) {
         for x in stride(from: max(x0, 0), to: min(x1, img.pixelsWide), by: 2) {
             guard let px = img.colorAt(x: x, y: y) else { continue }
-            worst = min(worst, contrast(text, px)); sum += luminance(px); n += 1
+            worst = min(worst, contrast(text, px)); let l = luminance(px); lo = min(lo, l); hi = max(hi, l)
         }
     }
-    return (worst, n > 0 ? sum / n : 0)
+    return (worst, hi >= lo ? hi - lo : 0)
 }
 
 func runMeasurement() -> Int32 {
@@ -169,7 +169,7 @@ func runMeasurement() -> Int32 {
     let panelFrame = NSRect(x: region.minX + 140, y: region.minY + 40, width: 340, height: 360)
     print("Reduce Transparency is \(reduceTransparency ? "ON (panel is solid)" : "off")")
     var failures = 0, rowsChecked = 0
-    var needsPermission = false
+    var needsPermission = false, contaminated = false
 
     for theme in [dark, light] {
         for kind in Backdrop.allCases {
@@ -201,6 +201,11 @@ func runMeasurement() -> Int32 {
             for row in rows {
                 // Whole line width, not just the glyphs: conservative.
                 let r = worstContrast(img: bg, region: region, panelFrame: panelFrame, rect: row.label.frame, text: row.color)
+                // Flat backdrops give an almost uniform background; a wide spread means something else (a dialog, a notification) was on screen.
+                if kind != .busy && r.spread > 0.1 {
+                    print("INVALID \(theme.name) over \(kind.rawValue) \(row.name): something else was on screen behind the text (see \(bgPath))")
+                    contaminated = true; continue
+                }
                 let pass = r.worst >= 4.5
                 if !pass { failures += 1 }
                 rowsChecked += 1
@@ -211,6 +216,10 @@ func runMeasurement() -> Int32 {
     }
     if needsPermission {
         print("\nThe screenshots do not show the spike's own windows: macOS Screen Recording permission is missing for the app running this command. These numbers are NOT valid.")
+        return 3
+    }
+    if contaminated {
+        print("\nSome screenshots contained something other than the spike's windows (for example a macOS permission dialog). Close it and run again. These numbers are NOT valid.")
         return 3
     }
     print("\n\(rowsChecked - failures) of \(rowsChecked) text rows reach 4.5:1. Screenshots: spikes/1d-look/\(outDir)/")
