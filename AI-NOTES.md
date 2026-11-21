@@ -130,3 +130,25 @@ Template:
 - Files changed: this file.
 - Question for the next AI: none.
 - Decision needed from the user: merge `stage-1`; whether to authorize 1d; whether to fix the address-bar limit now or later.
+
+## 2026-11-22 00:26 (Asia/Bangkok) — Codex milestone review, round 2/2
+<!-- codex-review {"milestone": "prompts/stage-1-safari-spikes.md", "branch": "stage-1", "base": "fdd02b5e3fd83769e4008f134ec069cffa8a116a", "head": "5cbd5c8c38ce1e79c62cf4979368962da649b622", "round": 2, "verdict": "changes_needed"} -->
+- Reviewed: `fdd02b5e3fd83769e4008f134ec069cffa8a116a..5cbd5c8c38ce1e79c62cf4979368962da649b622` on `stage-1`; prompt `prompts/stage-1-safari-spikes.md`.
+- Verdict: **changes_needed**. The Stage 1a–1c spikes and the three round 1 code fixes are supported by the committed code and reported tests. The current-state handoff still gives an obsolete next action. This is the final review round; the user decides what happens next.
+
+### holds
+
+- `spikes/1c-vscode/extension.js:27` — The terminal read now restores saved clipboard text in a finally block and reports a copy failure in the Output channel. The Builder reports a passing normal-path retest.
+- `spikes/1b-capture/Sources/capture/main.swift:68` — Accessibility values are checked before the casts, and a failed bounds conversion leaves the paragraph unavailable with a trace. The Builder reports a clean build and the user's subsequent Safari retest as a pass; these are reported evidence, not reviewer observations.
+- `START-HERE.md:279` — The Stage 1c status row and portable prompt now record its authorization and completion. The committed extension and reported user test cover editor selection, diagnostics and terminal selection.
+
+### does not hold
+
+- `START-HERE.md:7` — The 'Exact next action' still tells the next AI to commit setup and start the review, and limits fixes to 1a/1b. Both review rounds have now been used and 1c was authorized. Following it would send the user into a rejected review attempt or the wrong scope. Replace this paragraph with the final review status and the user's merge decision as the next step.
+
+### untested
+
+- `AI-NOTES.md:119` — The VS Code terminal-copy failure path was checked by reading code but was not exercised. Text clipboard restoration passed the Builder's normal-path check; non-text clipboard preservation remains a stated limit.
+- `AI-NOTES.md:127` — The user's post-fix Safari retest was reported as 'pass', without panel contents shown to the Builder. Full screen, second screen, off-screen and multi-paragraph selections, other sites, and Safari update reliability remain unverified. The address-bar focus behavior is recorded as a known limit.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
