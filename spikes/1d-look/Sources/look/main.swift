@@ -29,6 +29,13 @@ let light = Theme(name: "light", appearance: .aqua, tint: hex(0xFFFFFF, alpha: 0
 
 // MARK: panel
 
+// --alpha 0.8 changes the tint strength (spec: 0.90). Output goes to out-80 etc. so the 90% evidence stays.
+let tintAlpha: CGFloat = {
+    let a = CommandLine.arguments
+    if let i = a.firstIndex(of: "--alpha"), i + 1 < a.count, let v = Double(a[i + 1]), v > 0, v <= 1 { return CGFloat(v) }
+    return 0.90
+}()
+
 struct Row { let label: NSTextField; let color: NSColor; let name: String }
 
 let reduceTransparency = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
@@ -60,7 +67,7 @@ func makePanel(theme: Theme, frame: NSRect) -> (NSPanel, [Row]) {
     // The 90% tint from the style spec; fully opaque when macOS "Reduce Transparency" is on (approved rule).
     let tint = NSView(frame: root.bounds)
     tint.wantsLayer = true
-    tint.layer?.backgroundColor = (reduceTransparency ? theme.tint.withAlphaComponent(1) : theme.tint).cgColor
+    tint.layer?.backgroundColor = theme.tint.withAlphaComponent(reduceTransparency ? 1 : tintAlpha).cgColor
     tint.autoresizingMask = [.width, .height]
     root.addSubview(tint)
 
@@ -162,13 +169,13 @@ func worstContrast(img: NSBitmapImageRep, region: NSRect, panelFrame: NSRect, re
 }
 
 func runMeasurement() -> Int32 {
-    let outDir = "out"
+    let outDir = tintAlpha == 0.90 ? "out" : "out-\(Int((tintAlpha * 100).rounded()))"
     try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
     let screen = NSScreen.screens[0]
     // A small backdrop window in the middle of the screen: covers nothing of the user's apps beyond ~10 seconds.
     let region = NSRect(x: screen.frame.midX - 250, y: screen.frame.midY - 220, width: 500, height: 440)
     let panelFrame = NSRect(x: region.minX + 140, y: region.minY + 40, width: 340, height: 360)
-    print("Reduce Transparency is \(reduceTransparency ? "ON (panel is solid)" : "off")")
+    print("Tint strength \(tintAlpha); Reduce Transparency is \(reduceTransparency ? "ON (panel is solid)" : "off")")
     var failures = 0, rowsChecked = 0
     var needsPermission = false, contaminated = false
 

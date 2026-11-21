@@ -191,3 +191,11 @@ Template:
 - Files changed: `spikes/1d-look/Sources/look/main.swift` (uniformity check), `spikes/1d-look/out/*.png` (evidence), `START-HERE.md`, this file.
 - Question for the next AI: after the user's S2 answer, run `python3 scripts/milestone_review.py prompts/stage-1d-frosted-look.md` (decision 32) from a clean committed tree.
 - Decision needed from the user: S2 (look at the three Safari pages), then whether to merge `stage-1d`.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d tint experiment
+- Did: the user saw the panel over Safari (screenshot: panel shown, selection still highlighted, text readable, page barely visible through it) and chose to try a lower tint ("b"). Added `--alpha` to `look` (default 0.90, output folder `out-<percent>`), measured 0.85, 0.80 and 0.70 with the same 30-row check.
+- Verified (and how): by me, same method as before. 0.85: 30/30 pass, tightest dark-theme muted text over white 4.72:1 (ink 9.52, warning 5.51). 0.80: 28/30, muted over white 4.08:1 fails in both of its rows. 0.70: 26/30 (muted 3.17, warning 3.70 over white in the dark theme; warning 4.45 in the light theme over near-black). One 0.70 run was flagged invalid by the uniformity/corner check (something else on screen) and was rerun; the invalid numbers are not used.
+- Not verified: how 0.85 looks to the user (they have not yet tried `swift run look --show --alpha 0.85`); real pages other than the one in the user's screenshot; Reduce Transparency on.
+- Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-70|80|85/`, `START-HERE.md`, this file.
+- Question for the next AI: none. The style spec's 90% is unchanged; 85% is a proposal.
+- Decision needed from the user: whether 85% (or 90%) is the tint to carry into Stage 2; whether S2 passes; then the Codex review and merge.
