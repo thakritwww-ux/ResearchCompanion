@@ -199,3 +199,11 @@ Template:
 - Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-70|80|85/`, `START-HERE.md`, this file.
 - Question for the next AI: none. The style spec's 90% is unchanged; 85% is a proposal.
 - Decision needed from the user: whether 85% (or 90%) is the tint to carry into Stage 2; whether S2 passes; then the Codex review and merge.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1d lighter-muted-text experiment
+- Did: the user chose option C (lower tint plus lighter muted text). Added `--muted RRGGBB` to `look` (dark theme only; output folder gets `-muted`). Measured 80% tint with muted #B3B8C2 and 70% with #C9CDD4. A first attempt of mine passed the arguments wrongly (zsh does not word-split a variable), ran at defaults and overwrote `out/`; I restored `out/` from git and reran; those results are discarded.
+- Verified (and how): by me, same 30-row method, plus looking at `out-80-muted/dark-white.png` and `out/dark-white.png`. 80% + #B3B8C2: 30/30; dark over white: ink 8.22, muted 4.84, warning 4.76. 70% + #C9CDD4: 28/30; muted 4.70 passes, warning fails (3.70 dark over white, 4.45 light over near-black). Hierarchy: ink #ECEDEF to muted contrast is about 2.0 (spec), 1.7 (#B3B8C2), 1.4 (#C9CDD4) (hand-computed, not measured on screen). Over the white backdrop the 80% panel renders about #353638 against about #26272A at 90%.
+- Not verified: how it looks to the user; whether the weaker hierarchy is acceptable; warning colour changes for 70%; light theme with a lower tint beyond the 30 rows.
+- Files changed: `spikes/1d-look/Sources/look/main.swift`, `spikes/1d-look/out-80-muted|out-70-muted/`, `START-HERE.md`, this file. Style spec unchanged.
+- Question for the next AI: none.
+- Decision needed from the user: tint and muted colour to carry into Stage 2 (keep 90% and A3A9B4, or a lower tint with lighter muted text); S2 verdict; then the Codex review and merge.
