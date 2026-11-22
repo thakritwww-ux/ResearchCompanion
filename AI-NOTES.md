@@ -540,3 +540,10 @@ Template:
 - Not verified: the timer and live following in the real app. My live test was invalid: Safari was not the front app (the user was using the Mac, a different app was on screen), so the panel showed "could not read" in every frame and nothing could be concluded. I stopped further key-driven tests. My synthetic keys (typing "why" and Return) may have gone to whatever app was in front at that moment: the user should check for stray input. Screenshots from that run were deleted (they showed the user's screen). Also unverified: the 0.5 s interval's CPU cost; multiple displays; reading while the user is dragging a selection (a half-finished selection updates the passage each tick); the selection changing while the user is typing a question (the passage changes under them, by design). The change came after both Codex rounds and was not reviewed.
 - Files changed: `app/Sources/companion/{HelpFlow,Live}.swift`, `DECISIONS.md` (38), `START-HERE.md`, `prompts/stage-3a-help-now-standin.md`, this file.
 - Decision needed from the user: S2 try of the following behaviour (`cd app && swift run companion`; open the panel first, then select text in Safari); merge `stage-3`; 3b.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 3a: user confirms it works
+- Did: the user ran `cd app && swift run companion` on `stage-3` and reported "it works". Recorded as the user's S2 pass for the live app, including the live following behaviour (decision 38) that I could not verify myself.
+- Verified (and by whom): by the user, in their own words, one sentence; it did not say which parts were tried (open first then select, Ask freezing, long selections, light theme). Treat it as a pass on what they tried, not on every case.
+- Not verified: unchanged otherwise (the explicit freeze-on-Ask live behaviour; the CPU cost of the 0.5 s timer; multiple displays; Escape/minimize; the unreadable-message path; light theme).
+- Files changed: this file.
+- Decision needed from the user: merge `stage-3`; whether to run the design-skill review pass; 3b (Anthropic account, budget, model, separate yes).
