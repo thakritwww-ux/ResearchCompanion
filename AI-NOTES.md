@@ -593,3 +593,10 @@ Template:
 - `AI-NOTES.md:569` — Remaining disclosed limits include hover in a non-key panel, possible doubled focus rings, omitted waiting-view comparison, and inactive placeholder controls receiving no states. The globe swap was intentionally skipped. The previously merged 10 pt passage radius and hotbar appearance remain documented open choices, not newly established defects. No live content, GUI spikes or hardware tests were run during this review.
 
 - Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 2b: user confirms it works
+- Did: after I pointed the user at the "—" (minimize) icon and the "Surrounding text" chip for the hover check (I had mislabelled the minimize icon as "×" in an earlier message), the user ran the live app on `stage-2b-polish` and said "it works good job". Recorded as the user's S2 pass.
+- Verified (and by whom): by the user, one sentence; it did not say which of hover, click, Tab focus, the answer-view source row and the disabled Ask were tried. Treat it as a pass on what they tried, not on every case (no real Tab focus or non-key-panel hover result is on record).
+- Review state: Codex round 1 was needs_user (no defects, the S2 interaction check pending). The wrapper refuses a second round after needs_user (it stops for the user's decision), so there is no round 2 for this prompt; the reviewer's remaining untested items are the ones listed in its entry.
+- Files changed: `START-HERE.md`, this file.
+- Decision needed from the user: merge `stage-2b-polish`; the 10 pt passage-box corner; the hotbar tint and light surface; then Stage 4 or 3b.
