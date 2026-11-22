@@ -58,6 +58,8 @@ struct Artboard: View {
                 switch name {
                 case "hotbar": Hotbar(title: "Test the adoption assumption", status: "Researching").padding(.top, 72)
                 case "details": PanelDetails().padding(.top, 85)
+                case "help-ask": HelpPanelView(m: HelpModel.preview(.asking, open: true)).padding(.top, 85)
+                case "help-answer": HelpPanelView(m: HelpModel.preview(.answered("Stand-in answer. No AI was called and nothing left this Mac. The provider received your question (23 characters) and the passage (82 characters)."))).padding(.top, 85)
                 case "explain": VStack(alignment: .leading, spacing: 8) { Hotbar(title: "Test the adoption assumption", status: "Researching"); PanelExplain() }.padding(.top, 72)
                 default: PanelMain().padding(.top, 85)
                 }
