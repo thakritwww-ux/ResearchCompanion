@@ -36,7 +36,26 @@ func measure() -> Bool {
     return ok
 }
 
-if CommandLine.arguments.contains("--measure") { exit(measure() ? 0 : 1) }
+// The translucent hotbar: its tint (alpha 0.90 of the panel colour) over the worst-case page for each theme. Measured separately.
+// shortcut: the blur material under the tint is not modelled (it only blends towards the page); upgrade = measure rendered pixels as in Stage 1d.
+func measureHotbar() -> Bool {
+    var ok = true
+    for dark in [true, false] {
+        let t = Tokens(dark: dark)
+        let tint = Swatch(hex: t.panel.hex, alpha: t.hotbarTint)
+        let backdrops: [(String, (Double, Double, Double))] = [("white page", (1, 1, 1)), ("black page", (0, 0, 0)), ("mid-grey page", (0.5, 0.5, 0.5))]
+        for (bname, backdrop) in backdrops {
+            let bg = over(tint, backdrop)
+            for (name, fg) in [("ink", t.ink), ("muted", t.muted)] {
+                let r = ratio(fg.rgb, bg); let pass = r >= 4.5; ok = ok && pass
+                print("\(pass ? "PASS" : "FAIL") hotbar \(dark ? "dark " : "light") \(name) over \(bname): \(String(format: "%.2f", r)):1")
+            }
+        }
+    }
+    return ok
+}
+
+if CommandLine.arguments.contains("--measure") { let panelOK = measure(); print("--- hotbar (translucent) ---"); let barOK = measureHotbar(); exit(panelOK && barOK ? 0 : 1) }
 
 // MARK: window
 let name = arg("--artboard") ?? "main"
@@ -54,12 +73,16 @@ app.activate(ignoringOtherApps: true)
 
 if let out = arg("--snapshot") {
     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+        // The destination folder may not exist in a fresh checkout (out/ is git-ignored).
+        let dir = URL(fileURLWithPath: out).deletingLastPathComponent()
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { print("cannot create \(dir.path): \(error)"); exit(1) }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         p.arguments = ["-x", "-o", "-l\(window.windowNumber)", out]
         try? p.run(); p.waitUntilExit()
-        print("snapshot: \(out) (screencapture exit \(p.terminationStatus))")
-        exit(p.terminationStatus)
+        let saved = FileManager.default.fileExists(atPath: out)
+        print(saved && p.terminationStatus == 0 ? "snapshot saved: \(out)" : "snapshot FAILED: \(out) (screencapture exit \(p.terminationStatus); is Screen Recording allowed for this app?)")
+        exit(saved && p.terminationStatus == 0 ? 0 : 1)
     }
 }
 app.run()
