@@ -445,3 +445,10 @@ Template:
 - Verified (and how): the project builds after the change (`swift build`); the launch-failure branch itself was not triggered (screencapture exists), so it is untested.
 - Not verified: unchanged (the user's S2 visual check, hotbar over real pages, Reduce Transparency, 44 × 44 hit areas, interaction).
 - Decision needed from the user: S2 visual check, then the merge decision for `stage-2`; the hotbar tint and light surface; Inter font.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 2 S2 note
+- Did: the user ran the `main` dark artboard and said "it looks fine but the add files is slightly too far to the left" (S2: pass with one change). Moved the paperclip 10 pt toward the minus icon (`PanelHeader`, `padding(.trailing, -10)`; the two hit areas now overlap by 10 pt, as the mode switch's do). This deliberately departs from the canvas, where the icons are 44 pt apart; the amount (10 pt) is my choice, not the user's.
+- Verified (and how): rebuilt, took a new snapshot, looked at the header crop (paperclip is closer to the minus). Applies to `main`, `details` (the only screens with the paperclip); `details` and the light theme were not re-snapshotted. The overlapping hit areas are untested (no interaction exists).
+- Not verified: whether 10 pt is what the user meant; the canvas and `app/compare/*.png` still show the old spacing. The change came after both Codex rounds and was not reviewed.
+- Files changed: `app/Sources/companion/Components.swift`, this file.
+- Decision needed from the user: merge `stage-2`; the paperclip distance (more or less than 10 pt); hotbar tint and light surface; Inter.

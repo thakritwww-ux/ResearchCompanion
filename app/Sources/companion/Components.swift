@@ -59,7 +59,7 @@ struct PanelHeader: View {
         HStack(spacing: 0) {
             ModeSwitch(mode: mode)
             Spacer()
-            if attach { IconButton(system: "paperclip") }
+            if attach { IconButton(system: "paperclip").padding(.trailing, -10) }  // user S2 note 23 Nov: nearer the minus; hit areas overlap by 10 pt, as the mode switch does
             IconButton(system: "minus")
         }
     }
