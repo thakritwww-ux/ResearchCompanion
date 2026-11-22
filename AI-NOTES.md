@@ -333,3 +333,30 @@ Template:
 - Files changed: `spikes/1e-fullpage/Sources/fullpage/main.swift`, `spikes/1e-fullpage/expected.json`, `START-HERE.md`, this file.
 - Question for the next AI: round 2 of 2 follows; after it, no further automatic review.
 - Decision needed from the user: merge `stage-1e` after round 2.
+
+## 2026-11-22 23:12 (Asia/Bangkok) — Codex milestone review, round 2/2
+<!-- codex-review {"milestone": "prompts/stage-1e-fullpage-reliability.md", "branch": "stage-1e", "base": "d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2", "head": "ff4cb52d8111cbbe47f3c60d30b1036d91eab32d", "round": 2, "verdict": "changes_needed"} -->
+- Reviewed: `d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2..ff4cb52d8111cbbe47f3c60d30b1036d91eab32d` on `stage-1e`; prompt `prompts/stage-1e-fullpage-reliability.md`.
+- Verdict: **changes_needed**. The Stage 1e check is within the authorized scope. The round 1 code findings were addressed, and the Builder reports passing runs and negative controls. Two current-state statements remain stale. This is the final automatic review round; the user decides what happens next.
+
+### holds
+
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:200` — The check opens the test page before probing JavaScript. The Builder reports verifying a run after closing all existing test-page tabs.
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:176` — C4 compares the selection and paragraph with exact fixture content; C5 compares selection and unit, preserving table tabs. The Builder reports that deliberately wrong C4 and C5a fixtures failed.
+
+### does not hold
+
+- `START-HERE.md:26` — The portable prompt says to preserve decisions 1–34, omitting confirmed decision 35 even though it cites that decision later in the same sentence. A future AI could overlook the solid-panel choice. Change the range to 1–35.
+- `START-HERE.md:279` — The deliverable status still says Stage 1d is built on its branch and omits Stage 1e. This conflicts with the current-state section and can misdirect the next session. Update this row to record the Stage 1d merge and Stage 1e review status.
+
+### untested
+
+- `AI-NOTES.md:330` — The passing Safari runs and negative controls are Builder-reported hardware evidence. This read-only review did not run the GUI spike.
+- `AI-NOTES.md:332` — The manual ⌃⌥Space panel, other sites and Safari versions remain unverified. The Builder also skipped complex pages and real long-page token-cost measurement. These stated fixed-page limits do not independently block the milestone.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1e after review round 2
+- Did: round 2 (final) verdict was changes_needed, with two stale lines in `START-HERE.md` as the only open findings (decision range 1–34 should be 1–35; deliverable row 7 still said 1d was unmerged and omitted 1e). Fixed both; docs only. That commit was not re-reviewed (no third round, per decision 32). No code changed after the reviewed commit.
+- Not verified: unchanged (Codex did not run the GUI; the user has not tried ⌃⌥Space; other sites and Safari versions).
+- Decision needed from the user: merge `stage-1e`; whether to update decision 31's limits (new decision naming 31); keep Accessibility or test a Safari extension (see the final summary).
