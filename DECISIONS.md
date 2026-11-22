@@ -86,3 +86,9 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 34. (22 Nov 2026) The frosted panel keeps the 90% tint from the style spec; the panel colour is unchanged. The user answered "keep 190%" to the options (read as 90%, since a tint cannot exceed 100%; stated in the reply and not contradicted). Measured in Stage 1d: 30 of 30 contrast cases pass at 90% (tightest 5.38:1, muted text on a white page); 85% also passes (4.72:1), 80% fails (4.08:1).
    Reason: the visible gain from 85% was small on the pages tried and its margin over 4.5:1 is thinner. The 4.5:1 rule (18 Nov) stays.
+
+## Added 22 Nov 2026 (surface: solid panel, translucent bar)
+
+35. (22 Nov 2026) The panel surface is **solid** (dark #17181B, light #FFFFFF, as in the canvas design), with no transparency or blur. The **hotbar stays a translucent pill**, as in the user's reference image (18 Nov, the dark pill pasted on the `Hotbar` board). Replaces the Frosted default in decision 20 for the panel only, and narrows decision 34: the 90% tint now applies to the hotbar. The 4.5:1 text-contrast rule (18 Nov) still applies to the hotbar.
+   Reason: Stage 1d showed that frosting at the required contrast is barely visible, and the approved canvas screens already read as a solid dark panel; the small pill is where the translucent look matters to the user. The user answered "translucent pill as referenced" to the question whether the hotbar also goes solid, after the draft of this decision (solid panel) was put to them; read as yes to both parts.
+   Not decided: the hotbar's exact tint (90% is what 1d measured, 30 of 30 cases pass; 85% also passes); the hotbar's light-theme surface. Untested: the pill shape and the hotbar's 13/500 and 12 px text over real pages (the 1d sample text used the same colours at 12 and 13 px regular).

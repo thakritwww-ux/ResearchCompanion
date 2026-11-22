@@ -270,3 +270,11 @@ Template:
 - Files changed: `START-HERE.md`, this file.
 - Question for the next AI: none.
 - Decision needed from the user: the merge decision for `stage-1d` after round 2.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any
+- Did: after a walkthrough of the canvas look (solid dark panel, hairline border, 28 px radius, shadow), the user chose to remove transparency from the panel and keep the hotbar as a translucent pill "as referenced". Recorded decision 35 (panel solid; hotbar translucent; replaces decision 20's Frosted default for the panel; narrows 34 to the hotbar). Updated `START-HERE.md` (section 0 and the section 4 status line). No code changed.
+- Verified (and how): decision text read back; the canvas screens `01-Main`, `02-Hotbar`, `C3-Propose` were viewed to describe the look (the `Hotbar` board still holds the user's pasted reference pill).
+- Not verified: the hotbar's final tint and light-theme surface (undecided); the hotbar over real pages (1d measured a panel-shaped sample, same text colours); decision 35 wording was a draft the user answered indirectly (their reply was about the hotbar), so the user should confirm it reads right.
+- Files changed: `DECISIONS.md`, `START-HERE.md`, this file. Committed on `stage-1d` (docs only).
+- Question for the next AI: none.
+- Decision needed from the user: the merge decision for `stage-1d`; confirm decision 35's wording.
