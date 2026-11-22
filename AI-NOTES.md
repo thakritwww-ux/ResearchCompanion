@@ -278,3 +278,11 @@ Template:
 - Files changed: `DECISIONS.md`, `START-HERE.md`, this file. Committed on `stage-1d` (docs only).
 - Question for the next AI: none.
 - Decision needed from the user: the merge decision for `stage-1d`; confirm decision 35's wording.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any
+- Did: confirmed the user merged `stage-1d` into `main` (fast-forward; `main` at 995f013, tree clean, `git branch --merged main` lists `stage-1d`). Updated `START-HERE.md` (1d done and merged; next is Stage 1e). No code changed; not committed (AIs commit only on stage branches; the user commits docs on `main`).
+- Verified (and how): `git branch --show-current`, `git status`, `git log`, `git branch --merged main`.
+- Not verified: nothing new.
+- Files changed: `START-HERE.md`, this file (uncommitted on `main`).
+- Question for the next AI: none. Stage 1e (`prompts/stage-1e-fullpage-reliability.md`) starts only when the user runs that prompt in a new session; Stage 2 is not authorized.
+- Decision needed from the user: when to run the 1e prompt; confirm decision 35's wording (not objected to so far).
