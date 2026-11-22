@@ -9,7 +9,10 @@ struct HelpRequest {
     // Every stored property needs a wording here; selfTest() fails if a field is added without one.
     static let wording: [String: String] = ["question": "your question", "passage": "this passage", "surrounding": "surrounding text"]
 
-    var disclosure: String { "Sent to cloud AI: your question and this passage\(surrounding != nil ? " with its surrounding text" : "")." }
+    // The destination comes from the chosen provider ("Sent to Anthropic", "Not sent anywhere"); the rest from the fields.
+    func disclosure(to destination: String) -> String {
+        "\(destination): your question and this passage\(surrounding != nil ? " with its surrounding text" : "")."
+    }
 
     // The exact text a provider sees (Stage 3b sends this; 3a's stand-in only counts it).
     func render() -> String {
@@ -36,14 +39,14 @@ func selfTest() -> Bool {
             return false
         }.compactMap { $0.label }
         for f in HelpRequest.wording.keys {
-            let named = r.disclosure.contains(HelpRequest.wording[f]!)
+            let named = r.disclosure(to: "Sent to Anthropic").contains(HelpRequest.wording[f]!)
             check(named == present.contains(f), "disclosure \(name): \(f) \(present.contains(f) ? "named" : "not named")")
         }
     }
     // 3. the rendered text carries what the line promises, and surrounding text only when it is in the request
     check(plain.render().contains("Why?") && plain.render().contains("P") && !plain.render().contains("Surrounding"), "render without surrounding")
     check(wide.render().contains("Surrounding text: S P S"), "render with surrounding")
-    check(plain.disclosure == "Sent to cloud AI: your question and this passage.", "canvas wording, plain")
-    check(wide.disclosure == "Sent to cloud AI: your question and this passage with its surrounding text.", "wording, with surrounding")
+    check(plain.disclosure(to: "Sent to Anthropic") == "Sent to Anthropic: your question and this passage.", "wording, plain, names the provider")
+    check(wide.disclosure(to: "Not sent anywhere") == "Not sent anywhere: your question and this passage with its surrounding text.", "wording, with surrounding, stand-in destination")
     return ok
 }

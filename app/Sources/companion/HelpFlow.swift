@@ -10,6 +10,8 @@ final class HelpModel: ObservableObject {
     @Published var question = ""
     @Published var surroundingOpen = false
     @Published var lastRequest: HelpRequest?
+    @Published var lastDisclosure = ""
+    @Published var selected: ModelOption = SelectionStore.load()
     @Published var focusTick = 0      // bumped to put the cursor in the question field
     @Published var maxHeight: Double = 10_000   // set by the live panel: the visible screen height minus margins
     var provider: AnswerProvider = StandInProvider()
@@ -37,6 +39,17 @@ final class HelpModel: ObservableObject {
         captured = c; state = .asking
     }
 
+    // Choosing is only possible for a model that can work; the choice is remembered.
+    @discardableResult func choose(_ m: ModelOption, hasKey: (Provider) -> Bool = KeyStore.hasKey, defaults: UserDefaults = .standard) -> Bool {
+        guard ModelCatalog.isAvailable(m, hasKey: hasKey) else { return false }
+        selected = m; SelectionStore.save(m, defaults: defaults)
+        return true
+    }
+    var disclosure: String { request.disclosure(to: selected.provider.sentTo) }
+    var stateKey: Int { switch state { case .asking: 0; case .waiting: 1; case .answered: 2; case .message: 3 } }
+    // The provider that really answers is derived from the chosen model, so the disclosure line and the destination cannot diverge.
+    func answerProvider(for m: ModelOption) -> AnswerProvider? { m.provider == .standIn ? provider : nil }
+
     var request: HelpRequest {
         HelpRequest(question: question.trimmingCharacters(in: .whitespacesAndNewlines), passage: captured.selection,
                     surrounding: surroundingOpen ? captured.paragraph : nil)
@@ -46,12 +59,15 @@ final class HelpModel: ObservableObject {
     func ask() {
         guard canAsk else { return }
         let r = request
-        lastRequest = r; state = .waiting
+        guard let engine = answerProvider(for: selected) else {
+            state = .message("\(selected.provider.heading) \(selected.name) is not connected yet. Nothing was sent."); return
+        }
+        lastRequest = r; lastDisclosure = r.disclosure(to: selected.provider.sentTo); state = .waiting
         pending?.cancel()
         let mine = generation
         pending = Task {
             do {
-                let text = try await provider.answer(r)
+                let text = try await engine.answer(r)
                 if mine == generation && !Task.isCancelled { state = .answered(text) }
             } catch {
                 if mine == generation && !Task.isCancelled { state = .message("The answer could not be fetched: \(error.localizedDescription)") }
@@ -66,6 +82,7 @@ final class HelpModel: ObservableObject {
                               selection: "Small businesses will adopt this service primarily because it saves time.",
                               paragraph: "Small businesses will adopt this service primarily because it saves time. The research question is whether this assumption is well supported.")
         m.question = "Why might this be wrong?"; m.surroundingOpen = open
+        m.selected = ModelCatalog.standIn
         m.lastRequest = m.request; m.state = state
         return m
     }
@@ -91,8 +108,12 @@ struct AskField: View {
 struct HelpPanelView: View {
     @Environment(\.tokens) var t
     @ObservedObject var m: HelpModel
-    var onHide: () -> Void = {}
+    var onHide: () -> Void
     @FocusState private var focused: Bool
+    @State private var pickerOpen: Bool
+    init(m: HelpModel, onHide: @escaping () -> Void = {}, openPicker: Bool = false) {
+        _m = ObservedObject(wrappedValue: m); self.onHide = onHide; _pickerOpen = State(initialValue: openPicker)
+    }
 
     var body: some View {
         PanelShell {
@@ -108,8 +129,9 @@ struct HelpPanelView: View {
             case .message(let text): message(text)
             }
         }
-        .onChange(of: m.focusTick) { _ in focused = true }
-        .onExitCommand(perform: onHide)
+        .onChange(of: m.focusTick) { _ in pickerOpen = false; focused = true }
+        .onChange(of: m.stateKey) { _ in pickerOpen = false }   // Ask with the list open must not leave it open behind the answer
+        .onExitCommand { if pickerOpen { pickerOpen = false } else { onHide() } }   // Escape closes the list first, then the panel
     }
 
     private var asking: some View {
@@ -126,9 +148,13 @@ struct HelpPanelView: View {
             }
             AskField(text: $m.question, focus: $focused, onSubmit: m.ask)
             HStack(alignment: .center, spacing: 12) {
-                DisclosureText(text: m.request.disclosure)
+                Button { pickerOpen.toggle() } label: { ModelChip(name: m.selected.name, open: pickerOpen) }
+                    .buttonStyle(PanelButtonStyle()).accessibilityLabel("Model: \(m.selected.provider.heading) \(m.selected.name)")
+                Spacer()
                 Button(action: m.ask) { PrimaryButton(title: "Ask") }.buttonStyle(PanelButtonStyle()).disabled(!m.canAsk)
             }
+            if pickerOpen { ModelList(selected: m.selected) { if m.choose($0) { pickerOpen = false } } }
+            DisclosureText(text: m.disclosure)
         }
     }
 
@@ -137,7 +163,7 @@ struct HelpPanelView: View {
             SourceRow(title: m.captured.title, app: m.captured.app)
             readChips
             Text("Asking…").font(Type.body).foregroundColor(t.muted.color)
-            DisclosureText(text: m.lastRequest?.disclosure ?? "")
+            DisclosureText(text: m.lastDisclosure)
         }
     }
 
@@ -204,5 +230,32 @@ private struct SlowProvider: AnswerProvider {
     var recovers = false
     if case .asking = u.state, u.captured.selection == "E" { recovers = true }
     print("\(recovers ? "PASS" : "FAIL") an unreadable panel recovers when a selection appears")
-    return ok && follows && keeps && frozen && frozenAnswer && recovers
+
+    // The picker (Stage 3b-1): only what can work is choosable, the choice is remembered, the disclosure names the destination.
+    let suite = "companion.selftest.\(UUID().uuidString)"
+    let d = UserDefaults(suiteName: suite)!
+    defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+    let opus = ModelCatalog.all[0]
+    let g = HelpModel(); g.show(.ok(Captured(selection: "P"))); g.question = "q"
+    let startsStandIn = SelectionStore.load(defaults: d, hasKey: { _ in false }) == ModelCatalog.standIn
+    print("\(startsStandIn ? "PASS" : "FAIL") with nothing saved the stand-in is selected")
+    let refused = !g.choose(opus, hasKey: { _ in false }, defaults: d) && g.selected == ModelCatalog.standIn && d.string(forKey: SelectionStore.key) == nil
+    print("\(refused ? "PASS" : "FAIL") a Claude model without a key cannot be chosen and nothing is saved")
+    let accepted = g.choose(opus, hasKey: { _ in true }, defaults: d) && g.selected == opus && d.string(forKey: SelectionStore.key) == opus.id
+    print("\(accepted ? "PASS" : "FAIL") with a key it can be chosen and is remembered")
+    let reloaded = SelectionStore.load(defaults: d, hasKey: { _ in true }) == opus
+    print("\(reloaded ? "PASS" : "FAIL") the remembered choice loads next time")
+    let fallsBack = SelectionStore.load(defaults: d, hasKey: { _ in false }) == ModelCatalog.standIn
+    print("\(fallsBack ? "PASS" : "FAIL") a remembered Claude model falls back to the stand-in when its key is gone")
+    let named = g.disclosure.hasPrefix("Sent to Anthropic:") && ModelCatalog.standIn.provider.sentTo == "Not sent anywhere"
+    print("\(named ? "PASS" : "FAIL") the disclosure names the chosen provider (Anthropic / not sent anywhere)")
+    let h = HelpModel(); h.show(.ok(Captured(selection: "P"))); h.question = "q"; h.selected = opus   // bypasses choose on purpose
+    h.ask()
+    var noSilentSwap = false
+    if case .message(let why) = h.state, h.lastRequest == nil, why.contains("not connected") { noSilentSwap = true }
+    print("\(noSilentSwap ? "PASS" : "FAIL") a model with no connected provider does not silently use another one")
+    let ids = ModelCatalog.all.map(\.id)
+    let unique = Set(ids).count == ids.count && ModelCatalog.groups.flatMap(\.1).count == ids.count
+    print("\(unique ? "PASS" : "FAIL") every model appears once in the list")
+    return ok && follows && keeps && frozen && frozenAnswer && recovers && startsStandIn && refused && accepted && reloaded && fallsBack && named && unique && noSilentSwap
 }

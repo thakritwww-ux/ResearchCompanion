@@ -69,7 +69,7 @@ if arg("--artboard") == nil { MainActor.assumeIsolated { runLive() } }   // no p
 // MARK: window
 let name = arg("--artboard") ?? "main"
 let dark = (arg("--theme") ?? "dark") == "dark"
-guard ["main", "details", "hotbar", "explain", "help-ask", "help-answer", "states"].contains(name) else { print("unknown artboard \(name)"); exit(2) }
+guard ["main", "details", "hotbar", "explain", "help-ask", "help-answer", "states", "model-picker"].contains(name) else { print("unknown artboard \(name)"); exit(2) }
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 let window = NSWindow(contentRect: NSRect(x: 40, y: 40, width: 1440, height: 900), styleMask: [.borderless], backing: .buffered, defer: false)
