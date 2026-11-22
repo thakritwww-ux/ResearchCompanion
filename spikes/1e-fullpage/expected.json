@@ -1,0 +1,68 @@
+{
+ "page": "testpage.html",
+ "cases": {
+  "C1": {
+   "para_id": "p2",
+   "selection": "unique word",
+   "paragraph": "Paragraph 2 of the survey mentions basaltmarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours."
+  },
+  "C2": {
+   "para_id": "p22",
+   "selection": "unique word",
+   "paragraph": "Paragraph 22 of the survey mentions vellummarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours."
+  },
+  "C3": {
+   "markers": [
+    "aldermarker",
+    "basaltmarker",
+    "cobaltmarker",
+    "dunlinmarker",
+    "embermarker",
+    "fennelmarker",
+    "garnetmarker",
+    "heronmarker",
+    "indigomarker",
+    "junipermarker",
+    "kestrelmarker",
+    "lichenmarker",
+    "marlinmarker",
+    "nectarmarker",
+    "obsidianmarker",
+    "pumicemarker",
+    "quartzmarker",
+    "russetmarker",
+    "sorrelmarker",
+    "tundramarker",
+    "umbermarker",
+    "vellummarker",
+    "willowmarker",
+    "xenolithmarker",
+    "yarrowmarker",
+    "endmarkerzz"
+   ]
+  },
+  "C4": {
+   "from_id": "p5",
+   "to_id": "p6",
+   "paragraphs": [
+    "Paragraph 5 of the survey mentions embermarker as its unique word. Readings were repeated twice and the mean was written into the shared log at the end of the day. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule.",
+    "Paragraph 6 of the survey mentions fennelmarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours."
+   ]
+  },
+  "C5a": {
+   "selection": "tablerowB",
+   "table_text": [
+    "tablerowB",
+    "20"
+   ]
+  },
+  "C5b": {
+   "selection": "listitemB radio"
+  },
+  "C6": {
+   "para_id": "p3",
+   "selection": "unique word",
+   "paragraph": "Paragraph 3 of the survey mentions cobaltmarker as its unique word. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours. The survey crew recorded conditions at each site before moving on to the next transect."
+  }
+ }
+}
