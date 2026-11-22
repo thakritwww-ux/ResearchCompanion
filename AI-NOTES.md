@@ -416,3 +416,32 @@ Template:
 - Files changed: `app/Sources/companion/main.swift`, `START-HERE.md`, this file.
 - Question for the next AI: round 2 of 2 follows.
 - Decision needed from the user: S2 visual check and merge decision for `stage-2`.
+
+## 2026-11-22 23:48 (Asia/Bangkok) — Codex milestone review, round 2/2
+<!-- codex-review {"milestone": "prompts/stage-2-real-panel.md", "branch": "stage-2", "base": "ff4cb52d8111cbbe47f3c60d30b1036d91eab32d", "head": "209de3d562ea100c02356afe55bc565a6842b45b", "round": 2, "verdict": "changes_needed"} -->
+- Reviewed: `ff4cb52d8111cbbe47f3c60d30b1036d91eab32d..209de3d562ea100c02356afe55bc565a6842b45b` on `stage-2`; prompt `prompts/stage-2-real-panel.md`.
+- Verdict: **changes_needed**. Round 2/2: the Stage 2 artboards and reported contrast checks support the build, but two bounded fixes remain. The required user visual comparison is still outstanding. This is the final automatic review round; the user decides what happens next.
+
+### holds
+
+- `app/Sources/companion/main.swift:41` — The round 1 fix adds 12 hotbar contrast calculations using the actual tint and text tokens. The Builder reports all 12 passing; this review did not run the app.
+- `app/Sources/companion/main.swift:77` — Snapshot capture now creates the destination directory, addressing the fresh checkout failure identified in round 1.
+- `app/Sources/companion/Artboards.swift:51` — Four fixed-content artboards cover the requested screens in both themes. No capture, network, or AI behavior is added.
+
+### does not hold
+
+- `START-HERE.md:9` — This current-state paragraph still says Stage 2 has not started and needs authorization, contradicting lines 7 and 26. A future AI could stop or seek approval unnecessarily. Update this sentence to the built, under-review state; also update line 7's contrast summary to include the newly reported 12 hotbar checks.
+- `app/Sources/companion/main.swift:82` — The snapshot path suppresses a screencapture launch error, then waits and reads termination status as though the process started. A launch failure cannot be reported reliably. Handle p.run() with do/catch, print the launch error, and exit 1 before waiting.
+
+### untested
+
+- `prompts/stage-2-real-panel.md:24` — The required S2 comparison by the user's eyes has not been reported. The Builder's screen comparisons and snapshots do not complete this user-only acceptance check.
+- `AI-NOTES.md:414` — Build, contrast, and missing-folder snapshot results are Builder-reported hardware evidence. This read-only review did not run the app. The Builder also reports that real-page hotbar appearance, Reduce Transparency, 44 × 44 mode-switch hit areas, and interactions remain unchecked; the stated light-hotbar and Inter limits are accepted scope limits.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 2 after review round 2
+- Did: round 2 (final) verdict was changes_needed with two bounded findings. Fixed: the snapshot path now handles a screencapture launch failure (prints the error, exit 1) instead of waiting on a process that never started; `START-HERE.md` line 9 (said Stage 2 not started) and the contrast summary in the current-state paragraph (now includes the 12 hotbar checks). Not re-reviewed (no third round, decision 32).
+- Verified (and how): the project builds after the change (`swift build`); the launch-failure branch itself was not triggered (screencapture exists), so it is untested.
+- Not verified: unchanged (the user's S2 visual check, hotbar over real pages, Reduce Transparency, 44 × 44 hit areas, interaction).
+- Decision needed from the user: S2 visual check, then the merge decision for `stage-2`; the hotbar tint and light surface; Inter font.

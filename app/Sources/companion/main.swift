@@ -79,7 +79,8 @@ if let out = arg("--snapshot") {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         p.arguments = ["-x", "-o", "-l\(window.windowNumber)", out]
-        try? p.run(); p.waitUntilExit()
+        do { try p.run() } catch { print("snapshot FAILED: cannot start screencapture: \(error)"); exit(1) }
+        p.waitUntilExit()
         let saved = FileManager.default.fileExists(atPath: out)
         print(saved && p.terminationStatus == 0 ? "snapshot saved: \(out)" : "snapshot FAILED: \(out) (screencapture exit \(p.terminationStatus); is Screen Recording allowed for this app?)")
         exit(saved && p.terminationStatus == 0 ? 0 : 1)
