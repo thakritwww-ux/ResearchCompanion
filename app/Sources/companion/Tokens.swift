@@ -41,7 +41,9 @@ enum Shape {
     static let padding = 14.0
     static let gap = 12.0
     static let innerRadius = panelRadius - padding         // blocks inside the panel: 14
-    static let innerInnerRadius = max(innerRadius - 12, 4) // a block inside such a block: minimum 4
+    // A block inside such a block. The spec's nested rule (radius - 12, minimum 4) gave square-looking corners; the user found them
+    // too edgy next to the 14 pt block and the pill chips (S2, 23 Nov 2026), so this is rounder than the spec: 10.
+    static let innerInnerRadius = 10.0
     static let hit = 44.0                                  // every control's touch/click height
 }
 
