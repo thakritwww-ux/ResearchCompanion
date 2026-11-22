@@ -140,7 +140,11 @@ func runCases(expected: [String: Any]) -> [Result] {
         if let want = wantVisible, (vis == "visible") != want {
             out.append(Result(name: name, ok: false, why: "setup wrong: selection was \(vis)", ms: 0, raw: vis)); return
         }
-        let c = capture()
+        // Setup, not the capture under test: right after a page opens, Safari's accessibility tree can briefly show an
+        // empty web area, so wait (up to 6 s) for the test page's web area and report any wait.
+        var c = capture(), waits = 0
+        while !c.webURL.hasSuffix("testpage.html") && waits < 20 { Thread.sleep(forTimeInterval: 0.3); waits += 1; c = capture() }
+        if waits > 0 { print("      (setup waited \(waits * 300) ms for Safari's accessibility tree: \(name))") }
         if focusAddressBar != (c.focusRole == "AXTextField") {
             out.append(Result(name: name, ok: false, why: "setup wrong: focus is \(c.focusRole), wanted \(focusAddressBar ? "address bar" : "page")", ms: c.ms, raw: "")); return
         }
@@ -168,20 +172,23 @@ func runCases(expected: [String: Any]) -> [Result] {
         let missing = markers.filter { !text.contains($0) }
         return (missing.isEmpty, missing.isEmpty ? "all \(markers.count) markers present (\(text.count) chars)" : "missing: \(missing.joined(separator: ", "))")
     }
-    one("C4 two paragraphs", setup: "var a=document.getElementById('p5'),b=document.getElementById('p6'),s=getSelection();s.setBaseAndExtent(a.firstChild,0,b.firstChild,b.firstChild.length);a.scrollIntoView();return 'x'", wantVisible: nil) { c in
-        let want = (cases["C4"]!["paragraphs"] as! [String]).map(norm)
-        let got = norm(c.paragraph)
-        let has = want.map { got.contains($0) }
-        return (has.allSatisfy { $0 }, "paragraph 5 \(has[0] ? "present" : "MISSING"), paragraph 6 \(has[1] ? "present" : "MISSING")")
-    }
-    one("C5a table row", setup: "var r=document.createRange();var row=document.getElementById('tbl').rows[2];r.selectNodeContents(row);var s=getSelection();s.removeAllRanges();s.addRange(r);row.scrollIntoView();return 'x'", wantVisible: nil) { c in
-        let ok = norm(c.selection).contains("tablerowB") && norm(c.selection).contains("20") && norm(c.paragraph).contains("tablerowB")
-        return (ok, ok ? "row text and unit contain the row" : "row not usable")
-    }
-    one("C5b list item", setup: "var r=document.createRange();var li=document.getElementById('lst').children[1];r.selectNodeContents(li);var s=getSelection();s.removeAllRanges();s.addRange(r);li.scrollIntoView();return 'x'", wantVisible: nil) { c in
-        let ok = norm(c.selection).contains("listitemB radio") && norm(c.paragraph).contains("listitemB radio")
-        return (ok, ok ? "item text and unit contain the item" : "item not usable")
-    }
+    // C4 to C5 compare against the fixture exactly (C5 keeps tabs/newlines, trimmed at the ends, because the structure is the question).
+    let exact: (String) -> (Capture) -> (Bool, String) = { key in { c in
+        let e = cases[key]!
+        let selOK = norm(c.selection) == norm(e["selection"] as? String)
+        let parOK = norm(c.paragraph) == norm(e["paragraph"] as? String)
+        return (selOK && parOK, "selection \(selOK ? "ok" : "WRONG"), paragraphs \(parOK ? "ok, nothing extra" : "WRONG (missing or extra)")")
+    } }
+    let unit: (String) -> (Capture) -> (Bool, String) = { key in { c in
+        let e = cases[key]!
+        let trim = { (s: String?) in (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+        let selOK = trim(c.selection) == (e["selection"] as! String)
+        let unitOK = trim(c.paragraph) == (e["unit"] as! String)
+        return (selOK && unitOK, "selection \(selOK ? "ok" : "WRONG"), unit \(unitOK ? "ok" : "WRONG")")
+    } }
+    one("C4 two paragraphs", setup: "var a=document.getElementById('p5'),b=document.getElementById('p6'),s=getSelection();s.setBaseAndExtent(a.firstChild,0,b.firstChild,b.firstChild.length);a.scrollIntoView();return 'x'", wantVisible: nil, judge: exact("C4"))
+    one("C5a table row", setup: "var r=document.createRange();var row=document.getElementById('tbl').rows[2];r.selectNodeContents(row);var s=getSelection();s.removeAllRanges();s.addRange(r);row.scrollIntoView();return 'x'", wantVisible: nil, judge: unit("C5a"))
+    one("C5b list item", setup: "var r=document.createRange();var li=document.getElementById('lst').children[1];r.selectNodeContents(li);var s=getSelection();s.removeAllRanges();s.addRange(r);li.scrollIntoView();return 'x'", wantVisible: nil, judge: unit("C5b"))
     one("C6 address bar", setup: "var p=sel('p3','\(phrase)');window.scrollTo(0,0);return 'x'", wantVisible: nil, focusAddressBar: true, judge: para("p3", "C6"))
     return out
 }
@@ -190,8 +197,11 @@ func check() {
     guard AXIsProcessTrusted() else { print("FAIL: no Accessibility permission for the app running this program"); exit(1) }
     guard let data = FileManager.default.contents(atPath: "expected.json"),
           let expected = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { print("FAIL: cannot read expected.json (run from spikes/1e-fullpage)"); exit(1) }
-    if js("1+1") != "2.0" && js("1+1") != "2" {
-        print("STOP: Safari would not run JavaScript. Safari > Develop > Developer Settings > Allow JavaScript from Apple Events, and Allow the Automation prompt. Got: \(js("1+1"))"); exit(2)
+    // The test page must be open before JavaScript can be probed.
+    guard openTestPage() else { print("STOP: the test page did not open or Safari would not run JavaScript. Safari > Develop > Developer Settings > Allow JavaScript from Apple Events, and Allow the Automation prompt."); exit(2) }
+    let probe = js("1+1")
+    if probe != "2.0" && probe != "2" {
+        print("STOP: Safari would not run JavaScript. Safari > Develop > Developer Settings > Allow JavaScript from Apple Events, and Allow the Automation prompt. Got: \(probe)"); exit(2)
     }
     let verbose = CommandLine.arguments.contains("-v")
     var first: [String]?

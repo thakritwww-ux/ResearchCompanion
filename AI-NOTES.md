@@ -300,3 +300,36 @@ Template:
 - Lesson: a check that only asks "is the right thing present" cannot see "and nothing extra"; read the raw output once, and give the check a case that must fail.
 - Question for the next AI: none. Codex review (decision 32) follows.
 - Decision needed from the user: merge `stage-1e`; whether to update decision 31's limits (a new decision that names 31); recommendation in the final summary.
+
+## 2026-11-22 23:07 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-1e-fullpage-reliability.md", "branch": "stage-1e", "base": "d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2", "head": "534268f4ae2c319eb2ddeb985a68734c9b8ea137", "round": 1, "verdict": "changes_needed"} -->
+- Reviewed: `d33085c74862a9fb3fd22c4e7a7f46db92bfb8f2..534268f4ae2c319eb2ddeb985a68734c9b8ea137` on `stage-1e`; prompt `prompts/stage-1e-fullpage-reliability.md`.
+- Verdict: **changes_needed**. The Stage 1e spike is within the authorized scope, and the Builder reports three passing runs on the fixed page. Two defects in the unattended check need correction before its reliability claim is supported. This was a read-only review; I did not run Safari or the GUI spike.
+
+### holds
+
+- `spikes/1e-fullpage/testpage.html:3` — The fixed local page has headings, 25 marked survey paragraphs, a table, a list, and a final marker below the initial screen.
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:56` — Capture searches Safari’s front window for the web area, so its lookup does not depend on page focus. The Builder reports C1–C6 passing on the fixed page across three runs; that is reported hardware evidence, not an independent observation.
+
+### does not hold
+
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:193` — The check probes JavaScript in an existing test-page document before openTestPage creates one. On a fresh Safari session with no such document, it exits with STOP instead of running the unattended check. Open the test page before probing JavaScript, then verify a first run with no test-page tab already open.
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:171` — C4 passes when both expected paragraphs occur anywhere in the captured text, including when extra paragraphs are returned. The Builder reports an earlier version passed despite exactly that error. Compare the normalized captured paragraph with the exact two-paragraph expectation, and check the selection against an expected value.
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:177` — C5a and C5b use hard-coded substring checks and ignore their entries in expected.json. A changed or partial table/list result could still pass, weakening the promised known-answer check. Compare each captured selection and text unit with the corresponding fixture values, including the structure the case claims to verify.
+- `START-HERE.md:26` — The portable prompt still says Stage 1e has not started, contradicting the current-state paragraph. A later session could repeat completed work. Update that sentence to say the spike is built on stage-1e and awaiting review and the user’s merge decision.
+
+### untested
+
+- `spikes/1e-fullpage/Sources/fullpage/main.swift:215` — The Builder says the manual shortcut mode starts, but the user has not pressed ⌃⌥Space and its panel display was not checked. Treat the manual experience as unverified; it does not block acceptance of the unattended capture check.
+- `AI-NOTES.md:296` — The Builder explicitly skipped other websites, Safari versions, lazy-loaded pages, complex table/list structures, and real long-page token cost. These are stated limits of the fixed-page spike, not new defects.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-22 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 1e after review round 1
+- Did: round 1 verdict was changes_needed. Fixed, all within scope: (1) the check now opens the test page before probing JavaScript (before, a Safari with no test tab open would have stopped with a false STOP); verified by closing all test tabs first, then running. (2) C4 now compares the captured selection and paragraph exactly with the fixture (two paragraphs plus the "Method" heading between them, nothing extra); C5a and C5b compare selection and unit exactly with `expected.json` (tab between cells kept). (3) `START-HERE.md` portable prompt corrected (Stage 1e is built, awaiting review and merge).
+- Verified (and how): negative control with a fixture that expects only paragraph 5 for C4 and spaces instead of a tab for C5a: both FAIL as they should, C5b still PASS. Then `swift run`-style runs of `fullpage --check` three separate times (each 3 internal runs): ALL PASS each time.
+- A flake the repeat run caught (C7 working as intended): in one run, C2 found Safari's web area with an empty URL (the accessibility tree right after opening the page), so that case was reported as "setup wrong" and run 2 differed from run 1. Not reproduced afterwards. Added a setup wait (up to 6 s, retry until the web area shows the test page) that prints how long it waited, so a slow tree stays visible instead of hidden. I have not proven the cause; it is consistent with the tree not being ready, and the capture under test is unchanged. If "setup waited" lines appear often, treat that as a reliability signal for a real app (it would need its own retry).
+- Not verified: unchanged from the earlier entry (other sites, other Safari versions, the manual ⌃⌥Space panel with the user's eyes).
+- Files changed: `spikes/1e-fullpage/Sources/fullpage/main.swift`, `spikes/1e-fullpage/expected.json`, `START-HERE.md`, this file.
+- Question for the next AI: round 2 of 2 follows; after it, no further automatic review.
+- Decision needed from the user: merge `stage-1e` after round 2.

@@ -44,20 +44,16 @@
   "C4": {
    "from_id": "p5",
    "to_id": "p6",
-   "paragraphs": [
-    "Paragraph 5 of the survey mentions embermarker as its unique word. Readings were repeated twice and the mean was written into the shared log at the end of the day. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule.",
-    "Paragraph 6 of the survey mentions fennelmarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours."
-   ]
+   "selection": "Paragraph 5 of the survey mentions embermarker as its unique word. Readings were repeated twice and the mean was written into the shared log at the end of the day. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule.\n\nMethod\n\nParagraph 6 of the survey mentions fennelmarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours.",
+   "paragraph": "Paragraph 5 of the survey mentions embermarker as its unique word. Readings were repeated twice and the mean was written into the shared log at the end of the day. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule.\n\nMethod\n\nParagraph 6 of the survey mentions fennelmarker as its unique word. Weather held steady through the afternoon, which let the team finish the upper ridge ahead of schedule. Nothing in the earlier reports suggested that this stretch would behave differently from its neighbours."
   },
   "C5a": {
-   "selection": "tablerowB",
-   "table_text": [
-    "tablerowB",
-    "20"
-   ]
+   "selection": "tablerowB\t20",
+   "unit": "tablerowB\t20"
   },
   "C5b": {
-   "selection": "listitemB radio"
+   "selection": "• listitemB radio",
+   "unit": "• listitemB radio"
   },
   "C6": {
    "para_id": "p3",
