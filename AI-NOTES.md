@@ -499,3 +499,30 @@ Template:
 - Files changed: `app/Sources/companion/{HelpFlow,Live,main}.swift`, `START-HERE.md`, this file.
 - Question for the next AI: round 2 of 2 follows.
 - Decision needed from the user: S2 try (`cd app && swift run companion`), merge decision; for 3b the account, budget and model.
+
+## 2026-11-23 00:44 (Asia/Bangkok) — Codex milestone review, round 2/2
+<!-- codex-review {"milestone": "prompts/stage-3a-help-now-standin.md", "branch": "stage-3", "base": "209de3d562ea100c02356afe55bc565a6842b45b", "head": "33c25c3b1c1d2a9f45d62da115396f688978df22", "round": 2, "verdict": "changes_needed"} -->
+- Reviewed: `209de3d562ea100c02356afe55bc565a6842b45b..33c25c3b1c1d2a9f45d62da115396f688978df22` on `stage-3`; prompt `prompts/stage-3a-help-now-standin.md`.
+- Verdict: **changes_needed**. Review round 2/2 of 209de3d..33c25c3: the reported checks support the Stage 3a stand-in flow and the two panel fixes. The current-state handoff still contains contradictory authorization text, and the user's required Safari try remains outstanding. This is the final automatic review round; the user decides what happens next.
+
+### holds
+
+- `app/Sources/companion/HelpFlow.swift:19` — Reopening for a new selection cancels the pending task and advances a generation guard. The added self-check covers a late answer; the Builder reports PASS and a failing control with the guards removed.
+- `app/Sources/companion/Live.swift:16` — The panel now has a screen-height cap and a scrolling path. The Builder reports reaching the question and Ask button after capturing a 6,953-character page; this review did not observe the app.
+- `app/Sources/companion/Provider.swift:6` — Stage 3a uses only a local stand-in provider. The committed changes add no network call, API key, or Stage 3b implementation.
+
+### does not hold
+
+- `START-HERE.md:9` — This current-state paragraph still says Stage 3 needs a separate yes, and the status row at line 279 says Stages 3–6 are unauthorized, despite the authorized Stage 3a described at line 7 and in decision 37. The portable prompt also stops its preserved-decision range at 36. These contradictions can misdirect the next AI. Update those statements to identify 3a as authorized and under review, 3b as requiring a separate yes, and decision 37 as confirmed.
+
+### untested
+
+- `prompts/stage-3a-help-now-standin.md:24` — The required S2 Safari try and screen judgment have not been reported by the user. Builder-driven synthetic events and screenshots are reported evidence; the user-only acceptance check remains outstanding.
+- `AI-NOTES.md:467` — The Builder reports no live check of expanded surrounding text, the unreadable-selection message, Escape or minimize, or the light theme. The cause of a selection change during synthetic replay remains unconfirmed. The later entry also leaves typing while scrolled and multiple displays unchecked; keep claims about these paths qualified.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 3a after review round 2
+- Did: round 2 (final) verdict was changes_needed; its only open findings were stale authorization text in `START-HERE.md` (current-state paragraph, status row 7, decision range 1–36). Fixed (docs only); not re-reviewed (no third round, decision 32). No code changed after the reviewed commit.
+- Not verified: unchanged (the user's S2 try; expanded surrounding text live; unreadable-selection message live; Escape and minimize; light theme live; the cause of the one unexplained selection change during my replay).
+- Decision needed from the user: S2 try, merge decision for `stage-3`; for 3b: Anthropic account, budget, model, and a separate yes.
