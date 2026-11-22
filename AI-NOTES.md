@@ -653,3 +653,25 @@ Template:
 - Files changed: `app/Sources/companion/{HelpFlow,Artboards}.swift`, `app/compare/picker.png`, this file.
 - Question for the next AI: round 2 of 2 follows.
 - Decision needed from the user: S2 (try the picker live: open it, check the panel grows to fit, choose, Escape); merge; the monthly cap; the default Claude model; then the Anthropic account and key.
+
+## 2026-11-23 03:40 (Asia/Bangkok) — Codex milestone review, round 2/2
+<!-- codex-review {"milestone": "prompts/stage-3b-picker.md", "branch": "stage-3b-picker", "base": "220d7e9f77b9870d951338ba052e70b2ee379f67", "head": "1345c90a8509b18ec9f33bb65e3f38c923a7e1f3", "round": 2, "verdict": "needs_user"} -->
+- Reviewed: `220d7e9f77b9870d951338ba052e70b2ee379f67..1345c90a8509b18ec9f33bb65e3f38c923a7e1f3` on `stage-3b-picker`; prompt `prompts/stage-3b-picker.md`.
+- Verdict: **needs_user**. Reviewed 220d7e9..1345c90, round 2/2. The round-one layout finding is resolved, and picker changes remain within authorized scope. Required live S2 acceptance is still pending; the user must complete it before acceptance. No files changed or GUI tests run.
+
+### holds
+
+- `app/Sources/companion/HelpFlow.swift:154` — The disclosure and final Ask control now follow the picker in both states, resolving the round-one finding.
+- `app/Sources/companion/HelpFlow.swift:15` — Picker visibility now publishes model changes consumed by Live.swift's existing resize subscription. Ask, reopening and Follow up close the list; Escape closes it before hiding the panel. Static inspection supports the wiring, but does not establish live sizing.
+- `app/Sources/companion/ModelPicker.swift:24` — Claude choices remain disabled in the UI and selection guard; unavailable saved choices fall back to the stand-in. Ask refuses an unconnected provider without substitution. No network, key storage or later-stage behavior was added.
+
+### does not hold
+
+- None reported.
+
+### untested
+
+- `prompts/stage-3b-picker.md:23` — Required S2 remains pending, so live usability cannot yet be accepted. Have the user judge appearance and try opening, selecting, Escape after clicking the chip, and relaunch; include a long passage to verify resizing and scrolling with the list open. Record the result before acceptance. Round 2 ends the automatic review loop.
+- `AI-NOTES.md:651` — Builder reports 26 passing self-checks and zero contrast failures; test code was inspected, but these checks were not rerun in this read-only review. Row hover/pressed/focus, VoiceOver and live light theme remain unverified; the Antigravity reference was not seen. These are reported limits, not independently observed passes.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
