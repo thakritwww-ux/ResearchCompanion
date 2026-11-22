@@ -27,3 +27,7 @@ The real provider call, API key, Keychain, spend counter, model choice (3b); Res
 ## Finish
 
 Per requirement: works / partial / not, with evidence; what was verified by whom; the disclosure self-check result; one reusable lesson. Append to `AI-NOTES.md`; then `python3 scripts/milestone_review.py prompts/stage-3a-help-now-standin.md` (decision 32). Do not merge, do not start 3b.
+
+## Amendment 23 Nov 2026 (decision 38)
+
+The user asked that the companion read Safari whenever it is open, not only at summon. Added to 3a: while the panel is visible and before Ask, re-read the selection about twice a second and update the passage; Ask freezes it; no reading while hidden; Safari's front window only; no whole-page reading. This came after both Codex rounds and was not reviewed.

@@ -26,6 +26,17 @@ final class HelpModel: ObservableObject {
         focusTick += 1
     }
 
+    // Called about twice a second while the panel is visible. Follows Safari's selection until Ask freezes it (decision 38).
+    // A failed read keeps what is shown (the user may have clicked away); only a good read changes the passage.
+    func refresh(_ result: CaptureResult) {
+        switch state { case .asking, .message: break; case .waiting, .answered: return }
+        guard case .ok(let c) = result else { return }
+        var changed = c.selection != captured.selection || c.paragraph != captured.paragraph || c.title != captured.title
+        if case .message = state { changed = true }
+        guard changed else { return }
+        captured = c; state = .asking
+    }
+
     var request: HelpRequest {
         HelpRequest(question: question.trimmingCharacters(in: .whitespacesAndNewlines), passage: captured.selection,
                     surrounding: surroundingOpen ? captured.paragraph : nil)
@@ -165,5 +176,31 @@ private struct SlowProvider: AnswerProvider {
     var ok = false
     if case .asking = m.state, m.captured.selection == "B" { ok = true }
     print("\(ok ? "PASS" : "FAIL") a late answer does not replace a newer session")
-    return ok
+
+    // Live following (decision 38): updates while asking, keeps the question, ignores failed reads, frozen after Ask.
+    let f = HelpModel(); f.provider = SlowProvider()
+    f.show(.ok(Captured(selection: "A"))); f.question = "keep me"
+    f.refresh(.ok(Captured(selection: "B")))
+    var follows = false
+    if case .asking = f.state, f.captured.selection == "B", f.question == "keep me" { follows = true }
+    print("\(follows ? "PASS" : "FAIL") follows a new selection while asking and keeps the typed question")
+    f.refresh(.failed("clicked away"))
+    let keeps = f.captured.selection == "B"
+    print("\(keeps ? "PASS" : "FAIL") a failed read keeps the passage that is shown")
+    f.ask()
+    f.refresh(.ok(Captured(selection: "C")))
+    var frozen = false
+    if case .waiting = f.state, f.captured.selection == "B", f.lastRequest?.passage == "B" { frozen = true }
+    print("\(frozen ? "PASS" : "FAIL") Ask freezes the passage (what was shown is what was sent)")
+    try? await Task.sleep(nanoseconds: 500_000_000)
+    f.refresh(.ok(Captured(selection: "D")))
+    var frozenAnswer = false
+    if case .answered = f.state, f.captured.selection == "B" { frozenAnswer = true }
+    print("\(frozenAnswer ? "PASS" : "FAIL") the answer view is not replaced by a new selection")
+    let u = HelpModel(); u.show(.failed("no selection"))
+    u.refresh(.ok(Captured(selection: "E")))
+    var recovers = false
+    if case .asking = u.state, u.captured.selection == "E" { recovers = true }
+    print("\(recovers ? "PASS" : "FAIL") an unreadable panel recovers when a selection appears")
+    return ok && follows && keeps && frozen && frozenAnswer && recovers
 }

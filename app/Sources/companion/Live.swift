@@ -30,6 +30,7 @@ final class PanelController {
     let model = HelpModel()
     private var host: NSHostingView<LiveRoot>!
     private var sink: AnyCancellable?
+    private var follow: Timer?   // runs only while the panel is visible (decision 38)
 
     init() {
         panel.isFloatingPanel = true; panel.level = .floating; panel.hidesOnDeactivate = false
@@ -48,8 +49,11 @@ final class PanelController {
         panel.orderFrontRegardless()
         panel.makeKey()
         model.focusTick += 1
+        follow = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { guard let self, self.panel.isVisible else { return }; self.model.refresh(captureSafari()) }
+        }
     }
-    func hide() { panel.orderOut(nil) }
+    func hide() { follow?.invalidate(); follow = nil; panel.orderOut(nil) }
 
     private func fit() {
         let size = host.fittingSize
