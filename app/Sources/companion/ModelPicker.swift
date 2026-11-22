@@ -15,18 +15,15 @@ struct ModelOption: Identifiable, Equatable {
 
 enum ModelCatalog {
     static let all: [ModelOption] = [
-        .init(id: "claude-opus-5-5", provider: .anthropic, name: "Opus 5.5"),
-        .init(id: "claude-sonnet-5-5", provider: .anthropic, name: "Sonnet 5.5"),
-        .init(id: "claude-haiku-5-5", provider: .anthropic, name: "Haiku 5.5"),
+        .init(id: "claude-opus-5-5", provider: .anthropic, name: "Claude Opus 5.5"),
+        .init(id: "claude-sonnet-5-5", provider: .anthropic, name: "Claude Sonnet 5.5"),
+        .init(id: "claude-haiku-5-5", provider: .anthropic, name: "Claude Haiku 5.5"),
         .init(id: "standin", provider: .standIn, name: "Stand-in (no AI)"),
     ]
     static let standIn = all.last!
     // A model is offered only when it can work. Claude needs a key; none can exist yet (3b's real call, Keychain, comes later).
     static func isAvailable(_ m: ModelOption, hasKey: (Provider) -> Bool = KeyStore.hasKey) -> Bool { m.provider == .standIn || hasKey(m.provider) }
     static func option(id: String?) -> ModelOption? { all.first { $0.id == id } }
-    static var groups: [(Provider, [ModelOption])] {
-        [Provider.anthropic, .standIn].map { p in (p, all.filter { $0.provider == p }) }
-    }
 }
 
 enum KeyStore {
@@ -82,7 +79,7 @@ struct ModelRow: View {
     }
 }
 
-// The flat list, grouped by provider. Opens in place inside the panel.
+// The flat list under one quiet "Select model" heading; the provider is in each name. Opens in place inside the panel.
 struct ModelList: View {
     @Environment(\.tokens) var t
     var selected: ModelOption
@@ -90,14 +87,12 @@ struct ModelList: View {
     var isAvailable: (ModelOption) -> Bool = { ModelCatalog.isAvailable($0) }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(ModelCatalog.groups, id: \.0.rawValue) { provider, models in
-                Text(provider.heading).font(Type.small).foregroundColor(t.muted.color)
-                    .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 4)
-                ForEach(models) { m in
-                    Button { choose(m) } label: { ModelRow(option: m, selected: m == selected, available: isAvailable(m)) }
-                        .buttonStyle(PanelButtonStyle()).disabled(!isAvailable(m))
-                        .accessibilityLabel("\(provider.heading) \(m.name)\(m == selected ? ", selected" : "")\(isAvailable(m) ? "" : ", no key")")
-                }
+            Text("Select model").font(Type.small).foregroundColor(t.muted.color)
+                .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 4)
+            ForEach(ModelCatalog.all) { m in
+                Button { choose(m) } label: { ModelRow(option: m, selected: m == selected, available: isAvailable(m)) }
+                    .buttonStyle(PanelButtonStyle()).disabled(!isAvailable(m))
+                    .accessibilityLabel("\(m.name)\(m == selected ? ", selected" : "")\(isAvailable(m) ? "" : ", no key")")
             }
         }
         .padding(.vertical, 4)

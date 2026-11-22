@@ -61,7 +61,7 @@ final class HelpModel: ObservableObject {
         let r = request
         pickerOpen = false
         guard let engine = answerProvider(for: selected) else {
-            state = .message("\(selected.provider.heading) \(selected.name) is not connected yet. Nothing was sent."); return
+            state = .message("\(selected.name) is not connected yet. Nothing was sent."); return
         }
         lastRequest = r; lastDisclosure = r.disclosure(to: selected.provider.sentTo); state = .waiting
         pending?.cancel()
@@ -146,7 +146,7 @@ struct HelpPanelView: View {
             AskField(text: $m.question, focus: $focused, onSubmit: m.ask)
             HStack {
                 Button { m.pickerOpen.toggle() } label: { ModelChip(name: m.selected.name, open: m.pickerOpen) }
-                    .buttonStyle(PanelButtonStyle()).accessibilityLabel("Model: \(m.selected.provider.heading) \(m.selected.name)")
+                    .buttonStyle(PanelButtonStyle()).accessibilityLabel("Model: \(m.selected.name)")
                 Spacer()
             }
             if m.pickerOpen { ModelList(selected: m.selected) { if m.choose($0) { m.pickerOpen = false } } }
@@ -260,7 +260,7 @@ private struct SlowProvider: AnswerProvider {
     let closesOnShow = !g.pickerOpen
     print("\(closesOnAsk && closesOnShow ? "PASS" : "FAIL") the list closes when Ask is pressed or the panel is reopened")
     let ids = ModelCatalog.all.map(\.id)
-    let unique = Set(ids).count == ids.count && ModelCatalog.groups.flatMap(\.1).count == ids.count
-    print("\(unique ? "PASS" : "FAIL") every model appears once in the list")
+    let unique = Set(ids).count == ids.count && Set(ModelCatalog.all.map(\.name)).count == ids.count
+    print("\(unique ? "PASS" : "FAIL") every model id and name appears once")
     return ok && follows && keeps && frozen && frozenAnswer && recovers && startsStandIn && refused && accepted && reloaded && fallsBack && named && unique && noSilentSwap && closesOnAsk && closesOnShow
 }
