@@ -11,9 +11,13 @@ final class HelpModel: ObservableObject {
     @Published var surroundingOpen = false
     @Published var lastRequest: HelpRequest?
     @Published var focusTick = 0      // bumped to put the cursor in the question field
+    @Published var maxHeight: Double = 10_000   // set by the live panel: the visible screen height minus margins
     var provider: AnswerProvider = StandInProvider()
+    private var pending: Task<Void, Never>?
+    private var generation = 0   // a late answer to an earlier session must not replace the current one
 
     func show(_ result: CaptureResult) {
+        pending?.cancel(); generation += 1
         question = ""; surroundingOpen = false; lastRequest = nil
         switch result {
         case .ok(let c): captured = c; state = .asking
@@ -32,12 +36,18 @@ final class HelpModel: ObservableObject {
         guard canAsk else { return }
         let r = request
         lastRequest = r; state = .waiting
-        Task {
-            do { state = .answered(try await provider.answer(r)) }
-            catch { state = .message("The answer could not be fetched: \(error.localizedDescription)") }
+        pending?.cancel()
+        let mine = generation
+        pending = Task {
+            do {
+                let text = try await provider.answer(r)
+                if mine == generation && !Task.isCancelled { state = .answered(text) }
+            } catch {
+                if mine == generation && !Task.isCancelled { state = .message("The answer could not be fetched: \(error.localizedDescription)") }
+            }
         }
     }
-    func followUp() { state = .asking; question = ""; focusTick += 1 }
+    func followUp() { pending?.cancel(); generation += 1; state = .asking; question = ""; focusTick += 1 }
 
     static func preview(_ state: HelpState, open: Bool = false) -> HelpModel {
         let m = HelpModel()
@@ -141,4 +151,19 @@ struct HelpPanelView: View {
             if m.lastRequest?.surrounding != nil { ReadChip(icon: "doc", text: "Surrounding text") }
         }
     }
+}
+
+// Self-check for the stale-answer race: the panel is reopened for a new selection while an answer is still pending.
+private struct SlowProvider: AnswerProvider {
+    func answer(_ r: HelpRequest) async throws -> String { try await Task.sleep(nanoseconds: 200_000_000); return "late answer" }
+}
+@MainActor func modelSelfTest() async -> Bool {
+    let m = HelpModel(); m.provider = SlowProvider()
+    m.show(.ok(Captured(selection: "A"))); m.question = "q"; m.ask()
+    m.show(.ok(Captured(selection: "B")))              // reopened before the answer arrives
+    try? await Task.sleep(nanoseconds: 500_000_000)
+    var ok = false
+    if case .asking = m.state, m.captured.selection == "B" { ok = true }
+    print("\(ok ? "PASS" : "FAIL") a late answer does not replace a newer session")
+    return ok
 }

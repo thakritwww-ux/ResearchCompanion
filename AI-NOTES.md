@@ -468,3 +468,34 @@ Template:
 - Files changed: `app/Sources/companion/{Capture,Request,Provider,HelpFlow,Live}.swift` (new), `Artboards.swift`, `main.swift`, `app/compare/help-*.png`, `prompts/stage-3a-help-now-standin.md`, `AGENTS.md`, `START-HERE.md`, `DECISIONS.md` (decision 37), this file.
 - Question for the next AI: run `python3 scripts/milestone_review.py prompts/stage-3a-help-now-standin.md` (two rounds at most). Do not start 3b.
 - Decision needed from the user: S2 (try it: `cd app && swift run companion`, select text in Safari, ⌃⌥Space); the merge decision; for 3b: create an Anthropic account, set a budget, choose the model, say go.
+
+## 2026-11-23 00:40 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-3a-help-now-standin.md", "branch": "stage-3", "base": "209de3d562ea100c02356afe55bc565a6842b45b", "head": "f636aa1f74158f0149de9b8ed649687e62e3b715", "round": 1, "verdict": "changes_needed"} -->
+- Reviewed: `209de3d562ea100c02356afe55bc565a6842b45b..f636aa1f74158f0149de9b8ed649687e62e3b715` on `stage-3`; prompt `prompts/stage-3a-help-now-standin.md`.
+- Verdict: **changes_needed**. Review of 209de3d..f636aa1: Stage 3a stays within the authorized stand-in scope, but two panel behaviors and stale handoff text need bounded fixes. The Builder reports a successful Safari run and self-check; the user's S2 try remains outstanding.
+
+### holds
+
+- `app/Sources/companion/Provider.swift:6` — The only provider is a local stand-in; this commit adds no network call or API key.
+- `app/Sources/companion/Request.swift:23` — The self-check covers request fields, disclosure wording, and rendering with and without surrounding text. The Builder reports 11 passes and a failing negative control.
+
+### does not hold
+
+- `app/Sources/companion/HelpFlow.swift:35` — An answer task can finish after the panel is hidden and reopened for a new selection, replacing the new asking state with the old answer. Cancel or identify the pending task when show() resets the model, and ignore stale completions; check that sequence.
+- `app/Sources/companion/Live.swift:49` — fit() uses the full content height without a screen bound. A long selection or expanded paragraph can put the question and Ask button off screen, with no scrolling path. Bound the panel to the visible screen and make overflowing content reachable; check a long selection.
+- `START-HERE.md:26` — The portable handoff still says Stage 3 is unauthorized, contradicting the current-state paragraph and decision 37. Update it to say 3a is authorized and under review, while 3b needs a separate yes, so the next AI does not stop the approved work.
+
+### untested
+
+- `prompts/stage-3a-help-now-standin.md:24` — The required S2 Safari try and screen judgment have not been reported by the user. Builder-driven synthetic events and screenshots are reported evidence, not a substitute for this user-only check.
+- `AI-NOTES.md:467` — The Builder explicitly skipped live checks of the expanded surrounding text, unreadable-selection message, Escape and minimize controls, and light theme. The reported selection change during synthetic replay also has no confirmed cause. These claims should remain qualified until checked.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 3a after review round 1
+- Did: round 1 verdict was changes_needed. Fixed: (1) a late answer could replace a newer session (hide, reopen on a new selection, then the old answer lands): `HelpModel` now cancels the pending task and uses a generation number, so a stale completion is ignored; (2) a long selection pushed the question and Ask off screen: the panel is now capped to the visible screen height and its content scrolls (`ViewThatFits` plus `ScrollView`); (3) the stale "Stage 3 not authorized" in the `START-HERE.md` portable prompt.
+- Verified (and how): (1) a new deterministic self-check in `--selftest` (slow stand-in provider, reopen before the answer arrives): PASS with the fix; control with both guards removed: FAIL; fix restored (verified by grep and a clean `--selftest`, 0 FAIL). A live replay with synthetic keys did NOT reproduce the race even with the guards removed (timing), so it is not evidence either way. (2) Live: selected the whole test page (6,953 characters), ⌃⌥Space: the panel stays inside the screen; scrolling with the mouse wheel over it reaches the "Surrounding text" chip, the question field and the Ask button. (3) read back.
+- Not verified: unchanged from the previous entry, plus: no scroll indicator is shown (`showsIndicators: false`), so a user may not notice the panel scrolls; typing while the panel is scrolled; light theme live; multiple displays.
+- Files changed: `app/Sources/companion/{HelpFlow,Live,main}.swift`, `START-HERE.md`, this file.
+- Question for the next AI: round 2 of 2 follows.
+- Decision needed from the user: S2 try (`cd app && swift run companion`), merge decision; for 3b the account, budget and model.

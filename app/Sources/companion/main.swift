@@ -59,7 +59,11 @@ func measureHotbar() -> Bool {
 
 if CommandLine.arguments.contains("--measure") { let panelOK = measure(); print("--- hotbar (translucent) ---"); let barOK = measureHotbar(); exit(panelOK && barOK ? 0 : 1) }
 
-if CommandLine.arguments.contains("--selftest") { exit(selfTest() ? 0 : 1) }
+if CommandLine.arguments.contains("--selftest") {
+    let requestOK = selfTest()
+    Task { @MainActor in let modelOK = await modelSelfTest(); exit(requestOK && modelOK ? 0 : 1) }
+    RunLoop.main.run()
+}
 if arg("--artboard") == nil { MainActor.assumeIsolated { runLive() } }   // no preview requested: the live app
 
 // MARK: window

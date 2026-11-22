@@ -12,10 +12,15 @@ struct LiveRoot: View {
     @ObservedObject var model: HelpModel
     var onHide: () -> Void
     var body: some View {
-        HelpPanelView(m: model, onHide: onHide)
-            .environment(\.tokens, Tokens(dark: scheme == .dark))
-            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 44)   // room for the shadow
-            .fixedSize()
+        // Content taller than the screen scrolls instead of pushing the question and Ask off screen.
+        let card = HelpPanelView(m: model, onHide: onHide).environment(\.tokens, Tokens(dark: scheme == .dark))
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView(.vertical, showsIndicators: false) { card }
+        }
+        .frame(maxHeight: model.maxHeight)
+        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 44)   // room for the shadow
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -50,6 +55,8 @@ final class PanelController {
         let size = host.fittingSize
         let screen = NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen.main!
         let a = screen.visibleFrame
+        let cap = Double(a.height) - 52 - 16   // shadow padding and a top margin
+        if abs(model.maxHeight - cap) > 0.5 { model.maxHeight = cap; return }   // the resize is redone after the view updates
         panel.setFrame(NSRect(x: a.maxX - size.width, y: a.maxY - size.height, width: size.width, height: size.height), display: true)
     }
 }
