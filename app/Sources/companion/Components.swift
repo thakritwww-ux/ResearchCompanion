@@ -45,9 +45,13 @@ struct ModeSwitch: View {
 
 struct IconButton: View {
     @Environment(\.tokens) var t
+    @Environment(\.controlState) var state
     var system: String
     var body: some View {
-        Image(systemName: system).font(.system(size: 16)).foregroundColor(t.muted.color)
+        Image(systemName: system).font(.system(size: 16)).foregroundColor(state == .normal ? t.muted.color : t.ink.color)
+            .frame(width: 34, height: 34)
+            .background(Circle().fill(state == .hover ? t.soft.color : state == .pressed ? t.line.color : .clear))
+            .modifier(FocusRing(shape: Circle()))
             .frame(width: Shape.hit, height: Shape.hit).contentShape(Rectangle())
     }
 }
@@ -101,15 +105,19 @@ struct SoftBlock<Content: View>: View {
 // Expandable chip: 44 high, 0 × 14 padding, hairline border, chevron.
 struct ExpandChip: View {
     @Environment(\.tokens) var t
+    @Environment(\.controlState) var state
     var label: String, icon: String, open = false
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon).font(.system(size: 12))
             Text(label).font(Type.small)
-            Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 11))
+            Image(systemName: open ? "chevron.up" : "chevron.down").font(.system(size: 12))
         }
-        .foregroundColor(t.muted.color).padding(.horizontal, 14).frame(height: Shape.hit)
+        .foregroundColor(state == .normal ? t.muted.color : t.ink.color).padding(.horizontal, 14).frame(height: Shape.hit)
+        .background(Capsule().fill(state == .hover ? t.soft.color : state == .pressed ? t.line.color : .clear))
         .overlay(Capsule().strokeBorder(t.line.color, lineWidth: 1))
+        .modifier(FocusRing(shape: Capsule()))
+        .contentShape(Capsule())
     }
 }
 
@@ -137,7 +145,7 @@ struct AttachedRow: View {
             Image(systemName: "doc").font(.system(size: 12)).foregroundColor(t.muted.color)
             (Text(name).foregroundColor(t.ink.color) + Text(" · whole file").foregroundColor(t.muted.color)).font(Type.small)
             Spacer()
-            Image(systemName: "xmark").font(.system(size: 11)).foregroundColor(t.muted.color)
+            Image(systemName: "xmark").font(.system(size: 12)).foregroundColor(t.muted.color)
         }
         .padding(.horizontal, 14).frame(height: Shape.hit)
         .overlay(Capsule().strokeBorder(t.line.color, lineWidth: 1))
@@ -159,29 +167,51 @@ struct QuestionField: View {
 
 struct PrimaryButton: View {
     @Environment(\.tokens) var t
+    @Environment(\.controlState) var state
+    @Environment(\.isEnabled) var enabled
     var title: String
     var body: some View {
+        // Hover and pressed are the accent fill at 88% and 76% (a tint of an existing token, not a new colour); disabled is 40% and ignores hover.
         Text(title).font(Type.bodyMedium).foregroundColor(t.onAccent.color)
             .padding(.horizontal, 22).frame(height: Shape.hit).background(Capsule().fill(t.accentButton.color))
+            .opacity(!enabled ? 0.4 : state == .hover ? 0.88 : state == .pressed ? 0.76 : 1)
+            .modifier(FocusRing(shape: Capsule().inset(by: -3)))
+            .contentShape(Capsule())
     }
 }
 
 // Quiet button at the left end of a row: pulled 14 pt outward so its text lines up with the panel's text edge.
 struct QuietButton: View {
     @Environment(\.tokens) var t
+    @Environment(\.controlState) var state
     var title: String
     var body: some View {
-        Text(title).font(Type.body).foregroundColor(t.muted.color)
-            .padding(.horizontal, 14).frame(height: Shape.hit).padding(.leading, -14)
+        Text(title).font(Type.body).foregroundColor(state == .normal ? t.muted.color : t.ink.color)
+            .padding(.horizontal, 14).frame(height: Shape.hit)
+            .background(Capsule().fill(state == .pressed ? t.line.color : .clear).padding(.leading, 6))   // keeps the pill off the panel border
+            .modifier(FocusRing(shape: Capsule().inset(by: 4)))
+            .contentShape(Rectangle())
+            .padding(.leading, -14)
+    }
+}
+
+// The disclosure line, led by a small outbound arrow: this text leaves the Mac (the product's own signature detail).
+struct DisclosureText: View {
+    @Environment(\.tokens) var t
+    var text: String
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) {
+            if !text.isEmpty { Image(systemName: "arrow.up.right").font(.system(size: 12)).foregroundColor(t.muted.color).frame(height: 18) }
+            Text(text).font(Type.small).lineSpacing(Type.smallSpacing).foregroundColor(t.muted.color).frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
 struct DisclosureRow: View {
-    @Environment(\.tokens) var t
     var text: String, button: String
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            Text(text).font(Type.small).lineSpacing(Type.smallSpacing).foregroundColor(t.muted.color).frame(maxWidth: .infinity, alignment: .leading)
+            DisclosureText(text: text)
             PrimaryButton(title: button)
         }
     }
@@ -228,5 +258,34 @@ struct Hotbar: View {
         .background(Capsule().fill(Color(.sRGB, red: t.panel.rgb.0, green: t.panel.rgb.1, blue: t.panel.rgb.2, opacity: t.hotbarTint)))
         .background(Capsule().fill(.ultraThinMaterial).shadow(color: t.shadow.color, radius: 16, y: 8))  // material behind the tint
         .overlay(Capsule().strokeBorder(t.lineStrong.color, lineWidth: 1))
+    }
+}
+
+// Hover, pressed and keyboard focus for every clickable control. No animation, no new colours (soft and selectedSegment tokens).
+struct PanelButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { PanelButtonBody(configuration: configuration) }
+}
+private struct PanelButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isFocused) var focused
+    @Environment(\.forcedControlState) var forced
+    @State private var hovering = false
+    var body: some View {
+        // Hover and pressed are one state; keyboard focus is separate, so a focused control under the mouse keeps its ring.
+        let shown: ControlState = forced == .focused ? .normal : (forced ?? (configuration.isPressed ? .pressed : hovering ? .hover : .normal))
+        configuration.label
+            .environment(\.controlState, shown)
+            .environment(\.controlFocused, forced == .focused || (forced == nil && focused))
+            .onHover { hovering = $0 }
+    }
+}
+
+// The focus ring: a 2 pt ring in the link colour, only in the focused state.
+struct FocusRing<S: SwiftUI.Shape>: ViewModifier {
+    @Environment(\.tokens) var t
+    @Environment(\.controlFocused) var focused
+    var shape: S
+    func body(content: Content) -> some View {
+        content.overlay(shape.stroke(t.link.color, lineWidth: 2).opacity(focused ? 1 : 0))
     }
 }

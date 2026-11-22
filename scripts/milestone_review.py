@@ -13,6 +13,9 @@ import tempfile
 from zoneinfo import ZoneInfo
 
 
+# Pinned here (user's choice, 23 Nov 2026) instead of inheriting ~/.codex/config.toml, so a change there cannot silently change the reviewer.
+REVIEW_MODEL = "gpt-6-astra"
+REVIEW_EFFORT = "medium"
 MARKER = re.compile(r"<!-- codex-review (\{[^\n]+\}) -->")
 SCHEMA = {
     "type": "object",
@@ -96,6 +99,7 @@ Return only the JSON matching the supplied schema.
         schema.write_text(json.dumps(SCHEMA))
         subprocess.run([
             "codex", "exec", "--cd", str(root), "--sandbox", "read-only",
+            "--model", REVIEW_MODEL, "--config", f'model_reasoning_effort="{REVIEW_EFFORT}"',
             "--output-schema", str(schema), "--output-last-message", str(output), "-",
         ], input=instruction, text=True, env=env, stdout=subprocess.DEVNULL,
             check=True, timeout=900)

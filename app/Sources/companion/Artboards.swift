@@ -58,6 +58,7 @@ struct Artboard: View {
                 switch name {
                 case "hotbar": Hotbar(title: "Test the adoption assumption", status: "Researching").padding(.top, 72)
                 case "details": PanelDetails().padding(.top, 85)
+                case "states": PanelStates().padding(.top, 85)
                 case "help-ask": HelpPanelView(m: HelpModel.preview(.asking, open: true)).padding(.top, 85)
                 case "help-answer": HelpPanelView(m: HelpModel.preview(.answered("Stand-in answer. No AI was called and nothing left this Mac. The provider received your question (23 characters) and the passage (82 characters)."))).padding(.top, 85)
                 case "explain": VStack(alignment: .leading, spacing: 8) { Hotbar(title: "Test the adoption assumption", status: "Researching"); PanelExplain() }.padding(.top, 72)
@@ -94,9 +95,9 @@ struct PanelDetails: View {
             PanelHeader(mode: .research)
             SoftBlock {
                 SourceRow(title: "Market analysis — draft", app: "Safari")
-                Text("Our analysis considers how smaller businesses decide whether to introduce a new service. Adoption depends on the benefits they expect and the effort involved in getting started.").font(Type.body).lineSpacing(2.5).foregroundColor(t.muted.color)  // pitch about 18, measured from the canvas image
+                Text("Our analysis considers how smaller businesses decide whether to introduce a new service. Adoption depends on the benefits they expect and the effort involved in getting started.").font(Type.body).lineSpacing(Type.bodySpacing).foregroundColor(t.muted.color)
                 PassageBlock(text: "Small businesses will adopt this service primarily because it saves time.")
-                Text("The research question is whether this assumption is well supported, and which conditions might weaken it.").font(Type.body).lineSpacing(2.5).foregroundColor(t.muted.color)
+                Text("The research question is whether this assumption is well supported, and which conditions might weaken it.").font(Type.body).lineSpacing(Type.bodySpacing).foregroundColor(t.muted.color)
                 ExpandChip(label: "Surrounding text", icon: "doc", open: true)
             }
             AttachedRow(name: "[ATTACHED FILE NAME]")
@@ -119,6 +120,33 @@ struct PanelExplain: View {
             CodeText(parts: [("len(scores)", true), (" is 0 because ", false), ("week_scores", true), (" is empty (line 7), and Python cannot divide by zero. ", false), ("average()", true), (" has no rule for an empty list.", false)])
             Text("Read, not run.").font(Type.small).foregroundColor(t.muted.color).padding(.top, -5)
             HStack { QuietButton(title: "Follow up"); Spacer(); PrimaryButton(title: "Show change") }
+        }
+    }
+}
+
+// Every clickable control in each interaction state, forced (a screenshot cannot hover): normal, hover, pressed, keyboard focus.
+struct PanelStates: View {
+    @Environment(\.tokens) var t
+    private let states: [(String, ControlState)] = [("Normal", .normal), ("Hover", .hover), ("Pressed", .pressed), ("Focus", .focused)]
+    private func cell<C: View>(_ st: ControlState, _ content: () -> C) -> some View {
+        Button(action: {}) { content() }.buttonStyle(PanelButtonStyle()).environment(\.forcedControlState, st)
+    }
+    var body: some View {
+        PanelShell {
+            ForEach(states, id: \.0) { name, st in
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(name).font(Type.small).foregroundColor(t.muted.color)
+                    HStack(spacing: 4) {
+                        cell(st) { IconButton(system: "minus") }
+                        cell(st) { ExpandChip(label: "Surrounding text", icon: "doc") }
+                    }
+                    HStack(spacing: 12) {
+                        cell(st) { QuietButton(title: "Follow up") }
+                        Spacer()
+                        cell(st) { PrimaryButton(title: "Ask") }
+                    }
+                }
+            }
         }
     }
 }

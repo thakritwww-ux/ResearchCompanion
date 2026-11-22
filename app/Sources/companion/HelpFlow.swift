@@ -99,7 +99,7 @@ struct HelpPanelView: View {
             HStack(spacing: 0) {
                 ModeSwitch(mode: .help)
                 Spacer()
-                Button(action: onHide) { IconButton(system: "minus") }.buttonStyle(.plain).accessibilityLabel("Minimize")
+                Button(action: onHide) { IconButton(system: "minus") }.buttonStyle(PanelButtonStyle()).accessibilityLabel("Minimize")
             }
             switch m.state {
             case .asking: asking
@@ -118,33 +118,35 @@ struct HelpPanelView: View {
                 SourceRow(title: m.captured.title, app: m.captured.app)
                 PassageBlock(text: m.captured.selection)
                 if m.surroundingOpen, let p = m.captured.paragraph {
-                    Text(p).font(Type.body).lineSpacing(2.5).foregroundColor(t.muted.color)
+                    Text(p).font(Type.body).lineSpacing(Type.bodySpacing).foregroundColor(t.muted.color)
                 }
                 if m.captured.paragraph != nil {
-                    Button { m.surroundingOpen.toggle() } label: { ExpandChip(label: "Surrounding text", icon: "doc", open: m.surroundingOpen) }.buttonStyle(.plain)
+                    Button { m.surroundingOpen.toggle() } label: { ExpandChip(label: "Surrounding text", icon: "doc", open: m.surroundingOpen) }.buttonStyle(PanelButtonStyle())
                 }
             }
             AskField(text: $m.question, focus: $focused, onSubmit: m.ask)
             HStack(alignment: .center, spacing: 12) {
-                Text(m.request.disclosure).font(Type.small).lineSpacing(Type.smallSpacing).foregroundColor(t.muted.color).frame(maxWidth: .infinity, alignment: .leading)
-                Button(action: m.ask) { PrimaryButton(title: "Ask").opacity(m.canAsk ? 1 : 0.4) }.buttonStyle(.plain).disabled(!m.canAsk)
+                DisclosureText(text: m.request.disclosure)
+                Button(action: m.ask) { PrimaryButton(title: "Ask") }.buttonStyle(PanelButtonStyle()).disabled(!m.canAsk)
             }
         }
     }
 
     private var waiting: some View {
         Group {
+            SourceRow(title: m.captured.title, app: m.captured.app)
             readChips
             Text("Asking…").font(Type.body).foregroundColor(t.muted.color)
-            Text(m.lastRequest?.disclosure ?? "").font(Type.small).lineSpacing(Type.smallSpacing).foregroundColor(t.muted.color)
+            DisclosureText(text: m.lastRequest?.disclosure ?? "")
         }
     }
 
     private func answered(_ text: String) -> some View {
         Group {
+            SourceRow(title: m.captured.title, app: m.captured.app)
             readChips
             Text(text).font(Type.body).lineSpacing(Type.bodySpacing).foregroundColor(t.ink.color).fixedSize(horizontal: false, vertical: true)
-            HStack { Button(action: m.followUp) { QuietButton(title: "Follow up") }.buttonStyle(.plain); Spacer() }
+            HStack { Button(action: m.followUp) { QuietButton(title: "Follow up") }.buttonStyle(PanelButtonStyle()); Spacer() }
         }
     }
 

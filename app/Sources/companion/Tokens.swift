@@ -61,3 +61,14 @@ enum Type {
 
 private struct TokensKey: EnvironmentKey { static let defaultValue = Tokens(dark: true) }
 extension EnvironmentValues { var tokens: Tokens { get { self[TokensKey.self] } set { self[TokensKey.self] = newValue } } }
+
+// Interaction state of a control, injected by PanelButtonStyle so each component picks its own look (Stage 2b).
+enum ControlState { case normal, hover, pressed, focused }
+private struct ControlStateKey: EnvironmentKey { static let defaultValue = ControlState.normal }
+private struct ControlFocusedKey: EnvironmentKey { static let defaultValue = false }   // keyboard focus, independent of hover/pressed
+private struct ForcedStateKey: EnvironmentKey { static let defaultValue: ControlState? = nil }   // only the `states` artboard sets it
+extension EnvironmentValues {
+    var controlState: ControlState { get { self[ControlStateKey.self] } set { self[ControlStateKey.self] = newValue } }
+    var controlFocused: Bool { get { self[ControlFocusedKey.self] } set { self[ControlFocusedKey.self] = newValue } }
+    var forcedControlState: ControlState? { get { self[ForcedStateKey.self] } set { self[ForcedStateKey.self] = newValue } }
+}
