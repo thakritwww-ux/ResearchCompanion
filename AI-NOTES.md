@@ -600,3 +600,10 @@ Template:
 - Review state: Codex round 1 was needs_user (no defects, the S2 interaction check pending). The wrapper refuses a second round after needs_user (it stops for the user's decision), so there is no round 2 for this prompt; the reviewer's remaining untested items are the ones listed in its entry.
 - Files changed: `START-HERE.md`, this file.
 - Decision needed from the user: merge `stage-2b-polish`; the 10 pt passage-box corner; the hotbar tint and light surface; then Stage 4 or 3b.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — the hotbar can move (decision 41)
+- Did: the user asked whether the requirement to resize or minimize the research bar, without sending it away entirely, was considered. Answered from the docs: decision 3 says the bar is movable and expandable; "minimize to bar" is in the style spec; resizing is an undecided missing requirement; no written rule forbids hiding the bar; the live Help now panel's "—" and Escape hide the panel completely (no bar exists yet; Stage 5). On "can we add that the hotbar can move" recorded decision 41 (movable by dragging) and updated one sentence in `START-HERE.md`. Docs only; no code.
+- Verified (and how): the docs claims were read from `DECISIONS.md`, `START-HERE.md` and the code (`HelpFlow.swift`, `Live.swift`) before answering.
+- Not verified: nothing about behaviour (nothing built). The details of moving (drag handle, snapping, remembered position, staying on screen) and the "never hidden while a task runs" rule are proposals recorded as unconfirmed in decision 41; the user only asked for "can move".
+- Files changed: `DECISIONS.md` (41), `START-HERE.md`, this file. Committed on `stage-2b-polish` because that is the current stage branch (docs only; it merges with that branch).
+- Decision needed from the user: which of the unconfirmed move details they want (drag from the grip or anywhere; snap or free; remember position); resizing; the "never hidden while a task runs" rule; merge `stage-2b-polish`.

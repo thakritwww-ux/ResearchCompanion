@@ -55,7 +55,7 @@ Open before implementation (stack and first target now decided, 22–23): AI/sea
 Confirmed by the user:
 
 - Summon is by keyboard shortcut; keys still undetermined.
-- After the research prompt is sent, the panel shrinks by default to a "thinking hotbar" taking up as little space as possible; it can be moved around the screen (e.g. top right or top left); expanding to see the work stays available.
+- After the research prompt is sent, the panel shrinks by default to a "thinking hotbar" taking up as little space as possible; it can be moved around the screen by dragging (decision 41; the canvas shows top right and top left as examples); expanding to see the work stays available.
 - Visual direction: minimalistic, seamless, not overpowering while working across different windows.
 - Motion and transparency rules (approved 18 Nov): float-in/out is short and subtle (a quick fade + slide, roughly 0.2 s; fade only when macOS "Reduce Motion" is on). Panel and bar backgrounds may be slightly translucent, but text must keep at least 4.5:1 contrast over any page behind it; solid background when macOS "Reduce Transparency" is on. Builder note (untested): macOS system blur materials may provide this without custom blur.
 - Design tool: the Claude Design canvas is the main visual sandbox (not Figma). The design phase exists for three purposes: seeing, scoping and aesthetic control. Final output of the design phase: a build-spec pack = screen images + behavior rules + token values + staged build prompts.
