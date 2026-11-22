@@ -570,3 +570,26 @@ Template:
 - Files changed: `app/Sources/companion/{Tokens,Components,HelpFlow,Artboards,main}.swift`, `app/compare/polish-*.png`, `prompts/stage-2b-polish.md`, `AGENTS.md`, `START-HERE.md`, `DECISIONS.md` (39 reviewer model, 40 polish), `scripts/milestone_review.py`, this file.
 - Question for the next AI: run `python3 scripts/milestone_review.py prompts/stage-2b-polish.md` (gpt-6-astra, medium; the first review of this milestone starts from the last reviewed commit, so it also covers the post-review 3a changes: paperclip move, 10 pt corners, live reading). Stage 4 was not started.
 - Decision needed from the user: S2 (try it: hover, click, Tab through the controls; `cd app && swift run companion`), merge decision; the 10 pt corner; the hotbar tint; then Stage 4 or 3b.
+
+## 2026-11-23 02:21 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-2b-polish.md", "branch": "stage-2b-polish", "base": "33c25c3b1c1d2a9f45d62da115396f688978df22", "head": "220d7e9f77b9870d951338ba052e70b2ee379f67", "round": 1, "verdict": "needs_user"} -->
+- Reviewed: `33c25c3b1c1d2a9f45d62da115396f688978df22..220d7e9f77b9870d951338ba052e70b2ee379f67` on `stage-2b-polish`; prompt `prompts/stage-2b-polish.md`.
+- Verdict: **needs_user**. Reviewed 33c25c3b1c1d2a9f45d62da115396f688978df22..220d7e9f77b9870d951338ba052e70b2ee379f67. The polish implementation and committed images support the requested visual changes, but the required S2 interaction check remains outstanding. No confirmed code defect requires correction in this round. Merge remains the user's decision.
+
+### holds
+
+- `app/Sources/companion/HelpFlow.swift:102` — All four live button callers use the shared PanelButtonStyle. Waiting and answered views retain the source row; surrounding text uses the shared line spacing; disclosure text uses the shared arrow component. Changes reuse existing tokens and add no dependency, network call, or later-stage feature.
+- `app/Sources/companion/Artboards.swift:127` — The committed states image shows distinct normal, hover, pressed and focus appearances in both themes. The before/after image supports the source-row, disclosure-arrow and spacing changes. These are visual evidence, not evidence that real input activates those states.
+- `app/Sources/companion/HelpFlow.swift:182` — The earlier live-following change included in this review range has focused self-checks for following, failed reads, freezing during waiting and answered states, and recovery. The user's earlier 'it works' report is recorded with appropriately limited coverage; it does not establish the new polish interactions.
+
+### does not hold
+
+- None reported.
+
+### untested
+
+- `prompts/stage-2b-polish.md:20` — Required S2 remains pending. Forced screenshots bypass actual hover and keyboard-focus delivery, and the Builder reports no real click test of the expanded hit areas. This blocks acceptance of the milestone's central interaction changes. Have the user compare the appearance and try hover, Tab focus, pressed feedback and clicks across the chip/button surfaces in the live panel; record results and correct only observed failures.
+- `app/Sources/companion/main.swift:22` — The reported 32 contrast passes cover existing normal-state panel/page pairs and hotbar pairs, not the newly composed interaction states. The Builder separately reports primary-state contrast of 7.6–9.2. Build and 17 self-check passes are reported evidence; I did not rebuild or rerun them in the read-only sandbox. The self-checks do not validate focus, hover or hit testing.
+- `AI-NOTES.md:569` — Remaining disclosed limits include hover in a non-key panel, possible doubled focus rings, omitted waiting-view comparison, and inactive placeholder controls receiving no states. The globe swap was intentionally skipped. The previously merged 10 pt passage radius and hotbar appearance remain documented open choices, not newly established defects. No live content, GUI spikes or hardware tests were run during this review.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
