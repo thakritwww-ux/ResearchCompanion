@@ -12,6 +12,7 @@ final class HelpModel: ObservableObject {
     @Published var lastRequest: HelpRequest?
     @Published var lastDisclosure = ""
     @Published var selected: ModelOption = SelectionStore.load()
+    @Published var pickerOpen = false   // in the model (not the view) so the live panel resizes when the list opens
     @Published var focusTick = 0      // bumped to put the cursor in the question field
     @Published var maxHeight: Double = 10_000   // set by the live panel: the visible screen height minus margins
     var provider: AnswerProvider = StandInProvider()
@@ -20,7 +21,7 @@ final class HelpModel: ObservableObject {
 
     func show(_ result: CaptureResult) {
         pending?.cancel(); generation += 1
-        question = ""; surroundingOpen = false; lastRequest = nil
+        question = ""; surroundingOpen = false; lastRequest = nil; pickerOpen = false
         switch result {
         case .ok(let c): captured = c; state = .asking
         case .failed(let why): state = .message(why)
@@ -46,7 +47,6 @@ final class HelpModel: ObservableObject {
         return true
     }
     var disclosure: String { request.disclosure(to: selected.provider.sentTo) }
-    var stateKey: Int { switch state { case .asking: 0; case .waiting: 1; case .answered: 2; case .message: 3 } }
     // The provider that really answers is derived from the chosen model, so the disclosure line and the destination cannot diverge.
     func answerProvider(for m: ModelOption) -> AnswerProvider? { m.provider == .standIn ? provider : nil }
 
@@ -59,6 +59,7 @@ final class HelpModel: ObservableObject {
     func ask() {
         guard canAsk else { return }
         let r = request
+        pickerOpen = false
         guard let engine = answerProvider(for: selected) else {
             state = .message("\(selected.provider.heading) \(selected.name) is not connected yet. Nothing was sent."); return
         }
@@ -74,15 +75,15 @@ final class HelpModel: ObservableObject {
             }
         }
     }
-    func followUp() { pending?.cancel(); generation += 1; state = .asking; question = ""; focusTick += 1 }
+    func followUp() { pending?.cancel(); generation += 1; state = .asking; question = ""; pickerOpen = false; focusTick += 1 }
 
-    static func preview(_ state: HelpState, open: Bool = false) -> HelpModel {
+    static func preview(_ state: HelpState, open: Bool = false, pickerOpen: Bool = false) -> HelpModel {
         let m = HelpModel()
         m.captured = Captured(title: "Market analysis — draft", app: "Safari",
                               selection: "Small businesses will adopt this service primarily because it saves time.",
                               paragraph: "Small businesses will adopt this service primarily because it saves time. The research question is whether this assumption is well supported.")
         m.question = "Why might this be wrong?"; m.surroundingOpen = open
-        m.selected = ModelCatalog.standIn
+        m.selected = ModelCatalog.standIn; m.pickerOpen = pickerOpen
         m.lastRequest = m.request; m.state = state
         return m
     }
@@ -110,10 +111,7 @@ struct HelpPanelView: View {
     @ObservedObject var m: HelpModel
     var onHide: () -> Void
     @FocusState private var focused: Bool
-    @State private var pickerOpen: Bool
-    init(m: HelpModel, onHide: @escaping () -> Void = {}, openPicker: Bool = false) {
-        _m = ObservedObject(wrappedValue: m); self.onHide = onHide; _pickerOpen = State(initialValue: openPicker)
-    }
+    init(m: HelpModel, onHide: @escaping () -> Void = {}) { _m = ObservedObject(wrappedValue: m); self.onHide = onHide }
 
     var body: some View {
         PanelShell {
@@ -129,9 +127,8 @@ struct HelpPanelView: View {
             case .message(let text): message(text)
             }
         }
-        .onChange(of: m.focusTick) { _ in pickerOpen = false; focused = true }
-        .onChange(of: m.stateKey) { _ in pickerOpen = false }   // Ask with the list open must not leave it open behind the answer
-        .onExitCommand { if pickerOpen { pickerOpen = false } else { onHide() } }   // Escape closes the list first, then the panel
+        .onChange(of: m.focusTick) { _ in focused = true }
+        .onExitCommand { if m.pickerOpen { m.pickerOpen = false } else { onHide() } }   // Escape closes the list first, then the panel
     }
 
     private var asking: some View {
@@ -147,14 +144,17 @@ struct HelpPanelView: View {
                 }
             }
             AskField(text: $m.question, focus: $focused, onSubmit: m.ask)
-            HStack(alignment: .center, spacing: 12) {
-                Button { pickerOpen.toggle() } label: { ModelChip(name: m.selected.name, open: pickerOpen) }
+            HStack {
+                Button { m.pickerOpen.toggle() } label: { ModelChip(name: m.selected.name, open: m.pickerOpen) }
                     .buttonStyle(PanelButtonStyle()).accessibilityLabel("Model: \(m.selected.provider.heading) \(m.selected.name)")
                 Spacer()
+            }
+            if m.pickerOpen { ModelList(selected: m.selected) { if m.choose($0) { m.pickerOpen = false } } }
+            // What will be sent comes before the button that sends it, and the button is last.
+            HStack(alignment: .center, spacing: 12) {
+                DisclosureText(text: m.disclosure)
                 Button(action: m.ask) { PrimaryButton(title: "Ask") }.buttonStyle(PanelButtonStyle()).disabled(!m.canAsk)
             }
-            if pickerOpen { ModelList(selected: m.selected) { if m.choose($0) { pickerOpen = false } } }
-            DisclosureText(text: m.disclosure)
         }
     }
 
@@ -254,8 +254,13 @@ private struct SlowProvider: AnswerProvider {
     var noSilentSwap = false
     if case .message(let why) = h.state, h.lastRequest == nil, why.contains("not connected") { noSilentSwap = true }
     print("\(noSilentSwap ? "PASS" : "FAIL") a model with no connected provider does not silently use another one")
+    g.pickerOpen = true; g.ask()
+    let closesOnAsk = !g.pickerOpen
+    g.pickerOpen = true; g.show(.ok(Captured(selection: "Q")))
+    let closesOnShow = !g.pickerOpen
+    print("\(closesOnAsk && closesOnShow ? "PASS" : "FAIL") the list closes when Ask is pressed or the panel is reopened")
     let ids = ModelCatalog.all.map(\.id)
     let unique = Set(ids).count == ids.count && ModelCatalog.groups.flatMap(\.1).count == ids.count
     print("\(unique ? "PASS" : "FAIL") every model appears once in the list")
-    return ok && follows && keeps && frozen && frozenAnswer && recovers && startsStandIn && refused && accepted && reloaded && fallsBack && named && unique && noSilentSwap
+    return ok && follows && keeps && frozen && frozenAnswer && recovers && startsStandIn && refused && accepted && reloaded && fallsBack && named && unique && noSilentSwap && closesOnAsk && closesOnShow
 }

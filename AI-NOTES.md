@@ -624,3 +624,32 @@ Template:
 - Files changed: `app/Sources/companion/{ModelPicker (new),HelpFlow,Request,Artboards,main}.swift`, `app/compare/picker.png`, `prompts/stage-3b-picker.md`, `AGENTS.md`, `DECISIONS.md` (43), `START-HERE.md`, this file. The uncommitted docs edits from `main` (decision 42 and its notes) travel with this branch's first commit.
 - Question for the next AI: run `python3 scripts/milestone_review.py prompts/stage-3b-picker.md`. Do not start the real call.
 - Decision needed from the user: S2 (try the picker); merge; the monthly cap (or a free option); the default Claude model; then the Anthropic account and key for the real call.
+
+## 2026-11-23 03:39 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-3b-picker.md", "branch": "stage-3b-picker", "base": "220d7e9f77b9870d951338ba052e70b2ee379f67", "head": "143bccefde5f07179003957ca3b85d29846fef3d", "round": 1, "verdict": "changes_needed"} -->
+- Reviewed: `220d7e9f77b9870d951338ba052e70b2ee379f67..143bccefde5f07179003957ca3b85d29846fef3d` on `stage-3b-picker`; prompt `prompts/stage-3b-picker.md`.
+- Verdict: **changes_needed**. Reviewed 220d7e9..143bcce. The picker stays within authorized scope, but the disclosure moved below Ask, contrary to the screen rule. The required live S2 check also remains pending.
+
+### holds
+
+- `app/Sources/companion/ModelPicker.swift:24` — Claude choices are disabled through both the UI and selection guard; key availability always returns false. Saved unavailable choices fall back to the stand-in. No network or key-storage implementation was added.
+- `app/Sources/companion/HelpFlow.swift:59` — Ask derives the destination from the selected provider and refuses an unconnected provider without silently substituting another. Tests cover selection guards, persistence, fallback, disclosure and refusal.
+
+### does not hold
+
+- `app/Sources/companion/HelpFlow.swift:154` — Ask now precedes the disclosure, with the entire expanded picker between them. START-HERE.md requires the disclosure before the commit button and the commit control last. With scrolling, Ask can be reachable while the disclosure remains below the viewport. Keep the chip under the question, but place the disclosure before a final Ask control in both picker states.
+
+### untested
+
+- `prompts/stage-3b-picker.md:23` — Required S2 acceptance is pending: the user must judge the appearance and try opening, selecting, Escape and relaunch. Include a long passage and opening/closing the list: pickerOpen is view-local state, whereas Live.swift explicitly resizes the window on model notifications. Static artboards do not establish correct live resizing or scrolling.
+- `AI-NOTES.md:622` — Builder reports 25 passing self-checks, a negative control and 32 passing contrast checks; these were inspected as reported evidence, not rerun in this read-only review. The saved dark/light image was inspected. Row hover/pressed/focus, VoiceOver, live light theme and Escape after clicking the chip remain unverified. No GUI, live capture or hardware tests were run.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.
+
+## 2026-11-23 (Asia/Bangkok) — from Claude Code (Sonnet 5.5, Builder) to any — Stage 3b-1 after review round 1
+- Did: round 1 verdict was changes_needed. Fixed: (1) the layout broke the screen rule "the thing the user must verify goes above the thing that commits, commit control last": Ask had moved above the disclosure with the list between them. Now: the chip alone, the list (when open), then the disclosure beside Ask, Ask last. (2) A related real bug I found while reading it: whether the list is open lived in the view (`@State`) and not in the model, so opening it would not make the live panel resize (the window resizes on model changes), and the list could be clipped in the real app (the artboards cannot show this). `pickerOpen` is now a `@Published` property of `HelpModel`; it closes on Ask, on show and on Follow up; Escape closes the list first, then the panel. The preview artboard uses `HelpModel.preview(.asking, pickerOpen: true)`.
+- Verified (and how): `--selftest` 26 PASS 0 FAIL (new: the list closes when Ask is pressed or the panel is reopened); `--measure` 0 FAIL; new snapshots (`app/compare/picker.png`) show the new order in both themes with the list open and closed.
+- Not verified: the live resize with the list open, a long passage with the list open (scrolling), Escape after clicking the chip, hover/pressed/focus on the rows, VoiceOver, light theme live: all for the user's S2 or a live run; I did not drive the live app (the user may be using the machine). The Antigravity reference was not seen.
+- Files changed: `app/Sources/companion/{HelpFlow,Artboards}.swift`, `app/compare/picker.png`, this file.
+- Question for the next AI: round 2 of 2 follows.
+- Decision needed from the user: S2 (try the picker live: open it, check the panel grows to fit, choose, Escape); merge; the monthly cap; the default Claude model; then the Anthropic account and key.

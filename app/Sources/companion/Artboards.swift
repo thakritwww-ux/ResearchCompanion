@@ -58,7 +58,7 @@ struct Artboard: View {
                 switch name {
                 case "hotbar": Hotbar(title: "Test the adoption assumption", status: "Researching").padding(.top, 72)
                 case "details": PanelDetails().padding(.top, 85)
-                case "model-picker": HelpPanelView(m: HelpModel.preview(.asking), openPicker: true).padding(.top, 85)
+                case "model-picker": HelpPanelView(m: HelpModel.preview(.asking, pickerOpen: true)).padding(.top, 85)
                 case "states": PanelStates().padding(.top, 85)
                 case "help-ask": HelpPanelView(m: HelpModel.preview(.asking, open: true)).padding(.top, 85)
                 case "help-answer": HelpPanelView(m: HelpModel.preview(.answered("Stand-in answer. No AI was called and nothing left this Mac. The provider received your question (23 characters) and the passage (82 characters)."))).padding(.top, 85)
