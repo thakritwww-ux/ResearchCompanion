@@ -683,3 +683,10 @@ Template:
 - Not verified: the live panel with the new list (the user's S2); everything listed in the previous entry. This change came after both Codex rounds (round 2 ended `needs_user`, no further automatic round is possible) and was not reviewed.
 - Files changed: `app/Sources/companion/{ModelPicker,HelpFlow}.swift`, `app/compare/picker.png`, this file.
 - Decision needed from the user: S2 (try the picker live); merge `stage-3b-picker`; whether to add an effort setting to the chip later; the Anthropic account, key, spend cap and default model for the real call, when ready.
+
+## 23 Nov 2026 — Claude Code (Sonnet 5.5), session close on `stage-3b-picker`
+
+- State: tree clean after this commit; last code commit c7b13b6 (picker restyled to a flat "Select model" list, decision 44). Both Codex rounds for prompts/stage-3b-picker.md were used (round 2 needs_user: the S2 try); the restyle came after and is unreviewed.
+- Not done, waiting on the user: S2 try of the picker, merge decision, then (separately) their Anthropic account, API key, spend cap, default Claude model and an explicit yes for the real call. Stage 4 chosen earlier, not started.
+- Docs updated: START-HERE.md (resume prompt now covers decisions 1–44, picker row), DECISIONS.md (44).
+- Skipped: no new code or tests this entry; `--selftest` 26 PASS and `--measure` 0 FAIL were last run at c7b13b6.
