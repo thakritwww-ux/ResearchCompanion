@@ -140,3 +140,6 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 46. (15 Dec 2026) Completes decision 45: **close asks "Stop this task?" first when a task is running** (Stop / Keep running); with nothing running it closes straight away.
    Reason: the user agreed on 15 Dec 2026 ("id add it like you suggested") so one mis-click cannot lose a running task.
+
+47. (15 Dec 2026) **Requirement: the companion can read everything shown in Safari**, including pages that draw text on a canvas (for example Google Docs), not only ordinary web text. Where Accessibility cannot see the text, a fallback is needed (copying the selection, or on-device screen text recognition; to be chosen after a test). **Wanted next: other browsers** (Chrome, Opera and similar). Widens decision 31 and the Safari-first scope; how it is built and when needs a test stage and the user's separate yes.
+   Reason: the user said on 15 Dec 2026 "i want you to be able to read everything on screen if that is displayed on safari" and asked to extend it to Chrome, Opera and similar browsers, after Google Docs could not be read.
