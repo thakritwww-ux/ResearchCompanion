@@ -137,3 +137,6 @@ Decisions 1–18 were confirmed by 17 Nov 2026 (carried in the v1 and v2 handoff
 
 45. (15 Dec 2026) **Minimize and close are two separate actions.** Minimize shrinks the panel to the hotbar: the task keeps running and the hotbar can be moved freely (decisions 41 and 42 apply to the minimized hotbar). Close removes the panel and the hotbar completely and **stops the task**. Built with the hotbar in Stage 5 unless the user pulls it forward. Still open: whether close asks for confirmation while a task is running (proposal only).
    Reason: the user said on 15 Dec 2026 that moving freely applies "only for minimizing" and "if close it stops completely".
+
+46. (15 Dec 2026) Completes decision 45: **close asks "Stop this task?" first when a task is running** (Stop / Keep running); with nothing running it closes straight away.
+   Reason: the user agreed on 15 Dec 2026 ("id add it like you suggested") so one mis-click cannot lose a running task.
