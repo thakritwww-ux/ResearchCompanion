@@ -18,7 +18,7 @@ PASS = at least 95% of the copied text found; PARTIAL = 50–95%; FAIL = under 5
 | R5 Article (Wikipedia) | Safari | PASS 96%, 87 ms | PASS, 288 ms | PARTIAL 94%, 1,957 ms | |
 | R5 Article (Wikipedia) | Chrome | PARTIAL 88% | PASS | PARTIAL 88% | |
 | R6 PDF | Safari | FAIL (no web page) | PASS (backup route) | PARTIAL 83% | Safari's PDF view is not a web area; ⌘C needed the system-wide route |
-| R7 YouTube | Safari | read, 120 ms | FAIL (no plain text), 186 ms | 84% of A's text, 2,042 ms | Redone after review round 1, but the saved selection is again the suggestions column; YouTube's copy gave no plain text this time (first run: copy PASS) |
+| R7 YouTube | Safari | PASS 99%, 187 ms | PASS, 228 ms | PASS 98%, 3,629 ms | Third recording (16 Dec, after review round 1): title, channel, views and full description selected; earlier runs had selected other parts of the page |
 | R8 User's pick (vlr.gg) | Safari | PARTIAL 91% | PASS | PARTIAL 65% | |
 
 Clipboard restored: yes in all 12 saved recordings, every type compared byte for byte.
@@ -31,7 +31,7 @@ Answers to the prompt's questions:
 - R4: body only, yes: A read just the selected part of the open email, without the inbox.
 - R5: headings and paragraphs kept (A 96% in Safari).
 - R6: the PDF text is real text (copy got all 25 lines), not only an image; A cannot reach it.
-- R7: still not answered: both recordings selected the suggestions column, not the title and description.
+- R7: yes: title, channel, view count and description were read by all three methods (A 99%, C 98%); comments and suggestions were not selected, so they did not appear.
 
 ## 2. Recommended capture order
 
@@ -41,7 +41,7 @@ Answers to the prompt's questions:
 
 ## 3. Raw vs cleaned
 
-Fixed after review round 1: the cleaner drops a button label only if that text is never content on the page, and drops only bullet marks, not other symbol lines (self-test 6); the copy method now refuses to press ⌘C if any part of the clipboard cannot be saved (self-test 7).
+Fixed after review round 1: the cleaner drops a button label only if that text is never content on the page, and drops only bullet marks, not other symbol lines (self-test 6); the copy method now refuses to press ⌘C if any part of the clipboard cannot be saved (self-test 7). After the YouTube redo, the image placeholder character (U+FFFC, left by icons) is also dropped.
 
 
 Google Docs list, copied (B), before the list fix the cleaner merged three items into one line:
@@ -61,7 +61,7 @@ Panel recommendation (proposal, decision still the user's): show the cleaned pas
 - Verified by the tool: the table above, clipboard restoration, the seven self-tests (`swift run realsites selftest`, all PASS), Chrome's switch error codes.
 - Verified by Claude by hand: Gmail's screen text contains 100% of A's selection; which page each recording was taken on (from its saved address).
 - Verified only by the user: readability of the cleaned R5 article; that each page was the one intended.
-- Not verified: the Chrome Docs screen-reader tick (user-reported); YouTube title and description; Opera; speed on most rows (recorded before the timing fix); whether the switch errors matter on other Chrome pages.
+- Not verified: the Chrome Docs screen-reader tick (user-reported); Opera; speed on most rows (recorded before the timing fix); whether the switch errors matter on other Chrome pages.
 - Not built (limits): cleaned versions of the whole page (A-page) and of screen text (C); only the selection is cleaned.
 - Skipped: cropping screen text to the page area; reading Gmail's rich-text clipboard; recleaning old recordings.
 

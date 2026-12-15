@@ -184,8 +184,8 @@ func clean(_ raw: String, pieces: [Piece], pageURL: String = "") -> String {
     var links: [String: String] = [:]
     // Only links to another site get the site name; same-site links (menus, tabs, "30d") would just repeat it.
     for p in pieces where p.kind == "link" { if let h = host(p.url), h != host(pageURL) { links[p.text.trimmingCharacters(in: .whitespacesAndNewlines)] = h } }
-    // Only bullet marks are dropped; other symbol-only lines ("→", "= 4") may be the user's content.
-    let decoration = CharacterSet(charactersIn: "•◦▪▫·‣●○■□-–—*").union(.whitespaces)
+    // Only bullet marks and the image placeholder (U+FFFC, an icon or picture) are dropped; other symbol-only lines ("→", "= 4") may be content.
+    let decoration = CharacterSet(charactersIn: "•◦▪▫·‣●○■□-–—*\u{FFFC}").union(.whitespaces)
     var out: [String] = [], last = ""
     for l in raw.components(separatedBy: .newlines).map({ $0.trimmingCharacters(in: .whitespaces) }) {
         if l.isEmpty { if let e = out.last, !e.isEmpty { out.append("") }; continue }
@@ -205,7 +205,7 @@ func clean(_ raw: String, pieces: [Piece], pageURL: String = "") -> String {
 
 func selftest() -> Bool {
     let pieces = [Piece(kind: "control", text: "Comments", url: nil), Piece(kind: "link", text: "Switching to ASDF", url: "https://www.sidneyliebrand.io/x")]
-    let raw = "Intro\nComments\n•\nYouTube\nYouTube\nThe quick brown fox jumps over the lazy sleeping\ndog.\n\n\n\nSwitching to ASDF\nEnd"
+    let raw = "Intro\nComments\n•\n\u{FFFC}\nYouTube\nYouTube\nThe quick brown fox jumps over the lazy sleeping\ndog.\n\n\n\nSwitching to ASDF\nEnd"
     let want = "Intro\nYouTube\nThe quick brown fox jumps over the lazy sleeping dog.\n\nSwitching to ASDF — sidneyliebrand.io\nEnd"
     let got = clean(raw, pieces: pieces)
     let ok1 = got == want
