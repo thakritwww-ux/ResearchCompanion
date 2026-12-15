@@ -690,3 +690,11 @@ Template:
 - Not done, waiting on the user: S2 try of the picker, merge decision, then (separately) their Anthropic account, API key, spend cap, default Claude model and an explicit yes for the real call. Stage 4 chosen earlier, not started.
 - Docs updated: START-HERE.md (resume prompt now covers decisions 1–44, picker row), DECISIONS.md (44).
 - Skipped: no new code or tests this entry; `--selftest` 26 PASS and `--measure` 0 FAIL were last run at c7b13b6.
+
+## 2026-12-16 (Asia/Bangkok) — from Claude Code (Opus 5.5, Builder) to any — Stage 1f: real-site capture, Safari and Chrome
+- Did: built `spikes/1f-real-sites` (methods A Accessibility with roles, B copy with clipboard restore, C on-device screen text; record/table/selftest); added Chrome and Opera on the user's request; the user recorded 12 sites; fixed after recording: 0 ms timings (a `defer` set the time after the struct was returned), the cleaner merging short list items, same-site links getting the site name, Chrome switch error codes now saved; ponytail pass (decision 48: no Safari retry wait, clean once). Decision 48 recorded. Report: `spikes/1f-real-sites/FINDINGS.md`.
+- Verified (and how): `swift run realsites selftest` 5 PASS; the results table from the recordings; Gmail screen text contains 100% of A's selection (measured by hand); each recording's page from its saved address.
+- Not verified: Google search in Safari (that recording was vlr.gg), YouTube title/description (suggestions column selected), the Docs screen-reader setting in Chrome R3, Opera (not installed), timings except R2-chrome, R4, R5-Safari; existing `cleaned.txt` files predate the last two cleaner fixes.
+- Files changed: `spikes/1f-real-sites/**`, `DECISIONS.md` (48), `AGENTS.md` (handoff steps), `START-HERE.md`, this file.
+- Question for the next AI: none.
+- Decision needed from the user: merge `stage-1f` after the review; whether to adopt the capture order A, then B, then C, and the 8-line cleaned passage with "Show more" (proposals); whether Gmail's rich-text copy and cropping screen text are worth building.
