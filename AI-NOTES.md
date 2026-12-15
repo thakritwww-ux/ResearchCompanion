@@ -698,3 +698,27 @@ Template:
 - Files changed: `spikes/1f-real-sites/**`, `DECISIONS.md` (48), `AGENTS.md` (handoff steps), `START-HERE.md`, this file.
 - Question for the next AI: none.
 - Decision needed from the user: merge `stage-1f` after the review; whether to adopt the capture order A, then B, then C, and the 8-line cleaned passage with "Show more" (proposals); whether Gmail's rich-text copy and cropping screen text are worth building.
+
+## 2026-12-16 02:52 (Asia/Bangkok) — Codex milestone review, round 1/2
+<!-- codex-review {"milestone": "prompts/stage-1f-real-sites.md", "branch": "stage-1f", "base": "1345c90a8509b18ec9f33bb65e3f38c923a7e1f3", "head": "8510826adfd394bf8abf2ea06c9102484fbbfb5b", "round": 1, "verdict": "needs_user"} -->
+- Reviewed: `1345c90a8509b18ec9f33bb65e3f38c923a7e1f3..8510826adfd394bf8abf2ea06c9102484fbbfb5b` on `stage-1f`; prompt `prompts/stage-1f-real-sites.md`.
+- Verdict: **needs_user**. Reviewed 1345c90..8510826, round 1/2. The spike provides useful feasibility evidence, but selected-text preservation and clipboard safeguards need fixes, and required site checks remain incomplete. No files changed, tests rerun, or live apps captured. Merge remains the user's decision.
+
+### holds
+
+- `spikes/1f-real-sites/Sources/realsites/main.swift:234` — The independent spike implements Accessibility, clipboard copy and on-device recognition, records results locally, and measures elapsed time around each capture. No network provider or integration into the companion was added.
+- `app/Sources/companion/ModelPicker.swift:89` — The earlier picker restyle included in this review range matches decision 44. Its callers and uniqueness check were updated; unavailable providers remain disabled and guarded.
+
+### does not hold
+
+- `spikes/1f-real-sites/Sources/realsites/main.swift:178` — Cleaning can hide explicitly selected content. record passes the selection into clean with controls from the entire page, so selecting a content line named 'Comments' deletes it whenever an unrelated control has that label. Symbol-only selected content is also deleted. Preserve selected text independently of page-wide label filtering and add regression checks for these cases; retaining a separate raw file does not meet the prompt's selection-preservation requirement.
+- `spikes/1f-real-sites/Sources/realsites/main.swift:104` — Clipboard snapshotting silently drops any advertised type whose data cannot be read. Restoration then compares against that incomplete snapshot and can report success after losing original clipboard content. Before sending Command-C, require a complete snapshot; otherwise skip B with an explicit reason. Add a small check covering an unreadable clipboard representation.
+- `spikes/1f-real-sites/FINDINGS.md:30` — The conclusion says Accessibility fails in both browsers with screen-reader support on and off, although line 16 says Chrome's enabled setting was not confirmed. Narrow this conclusion and START-HERE.md's matching claim to the configurations actually established; leave Chrome with support enabled unverified.
+
+### untested
+
+- `spikes/1f-real-sites/FINDINGS.md:61` — Required checks remain unanswered: Safari Google search, YouTube title/description, and confirmed Chrome Docs screen-reader support. These need user-driven recordings or the user's explicit acceptance of reduced coverage before milestone acceptance. Opera being unavailable is a stated limit, not a new defect.
+- `spikes/1f-real-sites/Sources/realsites/main.swift:240` — Only one preferred selection receives a cleaned output; A-page and C-window are saved raw, and B only copies the selection. The prompt's whole-page and per-capture cleaned comparisons are therefore not demonstrated. Complete the comparisons possible from saved captures and explicitly identify unsupported combinations; accepting a narrower experiment requires the user's decision.
+- `spikes/1f-real-sites/FINDINGS.md:58` — Five passing self-checks, twelve clipboard restorations, capture scores and R5 readability are reported Builder/user evidence, not independently observed results. Most timings are unavailable, saved cleaned outputs predate fixes, and cropping and Gmail rich-text extraction were skipped. The previous picker live S2 result also remains unrecorded in the reviewed notes.
+
+- Files changed by review: AI-NOTES.md only. No merge or next stage authorized.

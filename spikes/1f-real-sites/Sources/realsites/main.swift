@@ -93,6 +93,16 @@ func captureA() -> AResult {
 }
 
 // MARK: Copy (B)
+/// Every item's data for every type, or nil if any type cannot be read (for example a promised file).
+func snapshot(_ pb: NSPasteboard) -> [[(NSPasteboard.PasteboardType, Data)]]? {
+    var out: [[(NSPasteboard.PasteboardType, Data)]] = []
+    for item in pb.pasteboardItems ?? [] {
+        var pairs: [(NSPasteboard.PasteboardType, Data)] = []
+        for t in item.types { guard let d = item.data(forType: t) else { return nil }; pairs.append((t, d)) }
+        out.append(pairs)
+    }
+    return out
+}
 struct BResult { var text: String?; var restored = false; var route = ""; var ms = 0; var why = "" }
 func captureB() -> BResult {
     var r = BResult()
@@ -100,8 +110,8 @@ func captureB() -> BResult {
     // Wait until the user lets go of Control and Option, or ⌘C would arrive as ⌃⌥⌘C.
     for _ in 0..<40 where !CGEventSource.flagsState(.combinedSessionState).intersection([.maskControl, .maskAlternate]).isEmpty { Thread.sleep(forTimeInterval: 0.05) }
     let pb = NSPasteboard.general
-    // shortcut: saves the clipboard's data for every type; promised files (dragged-in file references) may not come back.
-    let saved: [[(NSPasteboard.PasteboardType, Data)]] = (pb.pasteboardItems ?? []).map { item in item.types.compactMap { t in item.data(forType: t).map { (t, $0) } } }
+    // Never press ⌘C unless every clipboard item and type could be saved: otherwise restoring would lose the missing part.
+    guard let saved = snapshot(pb) else { r.why = "clipboard not copied: part of it could not be saved, so ⌘C was not pressed"; r.route = "none"; return r }
     let before = pb.changeCount
     func press(_ post: (CGEvent) -> Void) {
         let src = CGEventSource(stateID: .hidSystemState)
@@ -167,11 +177,15 @@ func host(_ url: String?) -> String? {
     return h.hasPrefix("www.") ? String(h.dropFirst(4)) : h
 }
 func clean(_ raw: String, pieces: [Piece], pageURL: String = "") -> String {
-    let controls = Set(pieces.filter { $0.kind == "control" }.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) })
+    func trim(_ t: String) -> String { t.trimmingCharacters(in: .whitespacesAndNewlines) }
+    // A label is dropped only if it is never content anywhere on the page, so selected text that matches a button's label stays.
+    let content = Set(pieces.filter { $0.kind != "control" }.map { trim($0.text) })
+    let controls = Set(pieces.filter { $0.kind == "control" }.map { trim($0.text) }).subtracting(content)
     var links: [String: String] = [:]
     // Only links to another site get the site name; same-site links (menus, tabs, "30d") would just repeat it.
     for p in pieces where p.kind == "link" { if let h = host(p.url), h != host(pageURL) { links[p.text.trimmingCharacters(in: .whitespacesAndNewlines)] = h } }
-    let decoration = CharacterSet.punctuationCharacters.union(.symbols).union(.whitespaces)
+    // Only bullet marks are dropped; other symbol-only lines ("→", "= 4") may be the user's content.
+    let decoration = CharacterSet(charactersIn: "•◦▪▫·‣●○■□-–—*").union(.whitespaces)
     var out: [String] = [], last = ""
     for l in raw.components(separatedBy: .newlines).map({ $0.trimmingCharacters(in: .whitespaces) }) {
         if l.isEmpty { if let e = out.last, !e.isEmpty { out.append("") }; continue }
@@ -206,7 +220,21 @@ func selftest() -> Bool {
     print("\(ok4 ? "PASS" : "FAIL") cleaner keeps short list items apart")
     let ok5 = clean("30d", pieces: [Piece(kind: "link", text: "30d", url: "https://www.vlr.gg/a")], pageURL: "https://www.vlr.gg/b") == "30d"
     print("\(ok5 ? "PASS" : "FAIL") cleaner adds no site name to same-site links")
-    return ok1 && ok2 && ok3 && ok4 && ok5
+    // Review round 1: selected text that matches a control's label, or is only symbols, must stay.
+    let ok6 = clean("Comments\n→ 4", pieces: [Piece(kind: "control", text: "Comments", url: nil), Piece(kind: "text", text: "Comments", url: nil)]) == "Comments\n→ 4"
+    print("\(ok6 ? "PASS" : "FAIL") cleaner keeps selected text that matches a button label, and symbol lines")
+    let test = NSPasteboard(name: .init("realsites-selftest")); test.clearContents()
+    final class Empty: NSObject, NSPasteboardItemDataProvider {
+        func pasteboard(_ p: NSPasteboard?, item: NSPasteboardItem, provideDataForType t: NSPasteboard.PasteboardType) {}
+    }
+    let promised = NSPasteboardItem(); let provider = Empty()
+    promised.setDataProvider(provider, forTypes: [.init("com.example.unreadable")]); test.writeObjects([promised])
+    let ok7 = snapshot(test) == nil
+    test.clearContents(); test.setString("x", forType: .string)
+    let ok8 = snapshot(test)?.first?.first?.1 == Data("x".utf8)
+    test.releaseGlobally()
+    print("\(ok7 && ok8 ? "PASS" : "FAIL") clipboard snapshot refuses an unreadable type and saves a readable one")
+    return ok1 && ok2 && ok3 && ok4 && ok5 && ok6 && ok7 && ok8
 }
 
 // MARK: Judging against the copied text

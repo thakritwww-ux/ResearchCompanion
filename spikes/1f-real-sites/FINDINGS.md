@@ -27,7 +27,7 @@ Chrome's accessibility switch was refused every time (`AXManualAccessibility` er
 
 Answers to the prompt's questions:
 - R1: in Chrome the results were read nearly whole; Safari Google results were not recorded.
-- R2/R3: **no method A reads Google Docs, in either browser, with screen-reader support on or off.** Copy reads it in full; screen text reads 87–98%. Stop point S3 is not triggered (a method does read Docs).
+- R2/R3: **Accessibility (A) did not read the Google Docs text in Safari (screen-reader support off and on) or in Chrome (support off).** Chrome with support confirmed on is not yet established. Copy reads Docs in full; screen text reads 87–98%. Stop point S3 is not triggered (a method does read Docs).
 - R4: body only, yes: A read just the selected part of the open email, without the inbox.
 - R5: headings and paragraphs kept (A 96% in Safari).
 - R6: the PDF text is real text (copy got all 25 lines), not only an image; A cannot reach it.
@@ -40,6 +40,9 @@ Answers to the prompt's questions:
 3. **C, Screen text** last: works where both fail, but needs Screen Recording permission, is the slowest (1.2–2 s), only sees what is on screen, misreads some words, and picks up the browser's own tab bar and address bar (cropping to the page area is not built).
 
 ## 3. Raw vs cleaned
+
+Fixed after review round 1: the cleaner drops a button label only if that text is never content on the page, and drops only bullet marks, not other symbol lines (self-test 6); the copy method now refuses to press ⌘C if any part of the clipboard cannot be saved (self-test 7).
+
 
 Google Docs list, copied (B), before the list fix the cleaner merged three items into one line:
 
@@ -55,10 +58,11 @@ Panel recommendation (proposal, decision still the user's): show the cleaned pas
 
 ## 4. What was verified, and by whom
 
-- Verified by the tool: the table above, clipboard restoration, the five cleaner self-tests (`swift run realsites selftest`, all PASS), Chrome's switch error codes.
+- Verified by the tool: the table above, clipboard restoration, the seven self-tests (`swift run realsites selftest`, all PASS), Chrome's switch error codes.
 - Verified by Claude by hand: Gmail's screen text contains 100% of A's selection; which page each recording was taken on (from its saved address).
 - Verified only by the user: readability of the cleaned R5 article; that each page was the one intended.
 - Not verified: Google search and Docs screen-reader setting in Safari/Chrome as named (see notes); YouTube title and description; Opera; speed on most rows (recorded before the timing fix); whether the switch errors matter on other Chrome pages.
+- Not built (limits): cleaned versions of the whole page (A-page) and of screen text (C); only the selection is cleaned.
 - Skipped: cropping screen text to the page area; reading Gmail's rich-text clipboard; recleaning old recordings.
 
 ## 5. Lesson
