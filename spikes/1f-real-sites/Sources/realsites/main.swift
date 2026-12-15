@@ -31,9 +31,12 @@ var browserName: String { browser.flatMap { browsers[$0.bundleIdentifier ?? ""] 
 // Chrome and Opera (Chromium) build their full accessibility tree only when asked. AXManualAccessibility asks without
 // side effects; AXEnhancedUserInterface is the older switch (it can slow window animations), tried only if the first is refused.
 func enableChromiumAccessibility(_ ax: AXUIElement) -> String {
-    if AXUIElementSetAttributeValue(ax, "AXManualAccessibility" as CFString, kCFBooleanTrue) == .success { return "AXManualAccessibility" }
-    if AXUIElementSetAttributeValue(ax, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue) == .success { return "AXEnhancedUserInterface" }
-    return "none accepted"
+    let e1 = AXUIElementSetAttributeValue(ax, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+    if e1 == .success { return "AXManualAccessibility" }
+    let e2 = AXUIElementSetAttributeValue(ax, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+    if e2 == .success { return "AXEnhancedUserInterface" }
+    // Error codes kept: Chrome can report a refusal and still build the tree (R1-google-chrome read 98% this way).
+    return "none accepted (errors \(e1.rawValue), \(e2.rawValue))"
 }
 
 struct Piece { var kind: String; var text: String; var url: String? }   // kind: heading, link, control, text
@@ -43,8 +46,7 @@ struct AResult { var url = "", switched = "", selection: String?, page: String?,
 let controlRoles: Set<String> = ["AXButton", "AXMenuItem", "AXMenuButton", "AXPopUpButton", "AXTab", "AXCheckBox", "AXRadioButton", "AXComboBox", "AXTextField", "AXSearchField", "AXToolbar", "AXMenuBar", "AXMenu"]
 
 func captureA() -> AResult {
-    let t0 = Date(); var r = AResult()
-    defer { r.ms = Int(Date().timeIntervalSince(t0) * 1000) }
+    var r = AResult()
     guard AXIsProcessTrusted() else { r.why = "no Accessibility permission"; return r }
     guard let app = browser else { r.why = "no browser in front"; return r }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
@@ -93,8 +95,7 @@ func captureA() -> AResult {
 // MARK: Copy (B)
 struct BResult { var text: String?; var restored = false; var route = ""; var ms = 0; var why = "" }
 func captureB() -> BResult {
-    let t0 = Date(); var r = BResult()
-    defer { r.ms = Int(Date().timeIntervalSince(t0) * 1000) }
+    var r = BResult()
     guard let app = browser else { r.why = "no browser in front"; return r }
     // Wait until the user lets go of Control and Option, or ⌘C would arrive as ⌃⌥⌘C.
     for _ in 0..<40 where !CGEventSource.flagsState(.combinedSessionState).intersection([.maskControl, .maskAlternate]).isEmpty { Thread.sleep(forTimeInterval: 0.05) }
@@ -132,8 +133,7 @@ func captureB() -> BResult {
 // MARK: Screen text recognition (C)
 struct CResult { var text: String?; var ms = 0; var why = ""; var thai = false }
 func captureC(saveTo dir: URL) -> CResult {
-    let t0 = Date(); var r = CResult()
-    defer { r.ms = Int(Date().timeIntervalSince(t0) * 1000) }
+    var r = CResult()
     guard CGPreflightScreenCaptureAccess() else {
         CGRequestScreenCaptureAccess()
         r.why = "needs Screen Recording permission for the app running this command (System Settings > Privacy & Security > Screen & System Audio Recording), then run again"; return r
@@ -178,7 +178,9 @@ func clean(_ raw: String, pieces: [Piece]) -> String {
         last = l
         var line = l
         if let h = links[l], !l.lowercased().contains(h.split(separator: ".").first.map(String.init) ?? h) { line += " — \(h)" }
-        if let prev = out.last, let pc = prev.last, let lc = line.first, pc.isLowercase || pc == ",", lc.isLowercase {
+        // shortcut: a line counts as wrapped prose only if it is at least 40 characters (near a full line), so short list
+        // items ("salt", "pepper") stay apart; a long list item ending lowercase can still be joined. Upgrade: use list roles from A.
+        if let prev = out.last, prev.count >= 40, let pc = prev.last, let lc = line.first, pc.isLowercase || pc == ",", lc.isLowercase {
             out[out.count - 1] = prev + " " + line
         } else { out.append(line) }
     }
@@ -188,8 +190,8 @@ func clean(_ raw: String, pieces: [Piece]) -> String {
 
 func selftest() -> Bool {
     let pieces = [Piece(kind: "control", text: "Comments", url: nil), Piece(kind: "link", text: "Switching to ASDF", url: "https://www.sidneyliebrand.io/x")]
-    let raw = "Intro\nComments\n•\nYouTube\nYouTube\nThe fox jumps\nover the dog.\n\n\n\nSwitching to ASDF\nEnd"
-    let want = "Intro\nYouTube\nThe fox jumps over the dog.\n\nSwitching to ASDF — sidneyliebrand.io\nEnd"
+    let raw = "Intro\nComments\n•\nYouTube\nYouTube\nThe quick brown fox jumps over the lazy sleeping\ndog.\n\n\n\nSwitching to ASDF\nEnd"
+    let want = "Intro\nYouTube\nThe quick brown fox jumps over the lazy sleeping dog.\n\nSwitching to ASDF — sidneyliebrand.io\nEnd"
     let got = clean(raw, pieces: pieces)
     let ok1 = got == want
     print("\(ok1 ? "PASS" : "FAIL") cleaner on a mixed passage\(ok1 ? "" : "\n  got:  \(got.debugDescription)\n  want: \(want.debugDescription)")")
@@ -198,7 +200,10 @@ func selftest() -> Bool {
     print("\(ok2 ? "PASS" : "FAIL") cleaner keeps unknown labels when there is no role information")
     let ok3 = coverage(of: "abcdef", in: "xxabcdefyy") == 1 && coverage(of: "abcdef", in: "zzzz") == 0
     print("\(ok3 ? "PASS" : "FAIL") coverage measure")
-    return ok1 && ok2 && ok3
+    // R2/R3 Docs list: short lowercase items must stay on their own lines.
+    let ok4 = clean("( whatever )smoked paprika\nsalt\npepper", pieces: []) == "( whatever )smoked paprika\nsalt\npepper"
+    print("\(ok4 ? "PASS" : "FAIL") cleaner keeps short list items apart")
+    return ok1 && ok2 && ok3 && ok4
 }
 
 // MARK: Judging against the copied text
@@ -221,9 +226,11 @@ func record(_ name: String) {
     let dir = URL(fileURLWithPath: "out").appendingPathComponent(name)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     func save(_ file: String, _ text: String?) { try? (text ?? "").write(to: dir.appendingPathComponent(file), atomically: true, encoding: .utf8) }
-    let a = captureA()              // first, before anything touches the browser
-    let b = captureB()
-    let c = captureC(saveTo: dir)
+    // Timed here: a `defer` inside each capture set the time after the result had already been returned (every time read 0 ms).
+    func ms(_ t0: Date) -> Int { Int(Date().timeIntervalSince(t0) * 1000) }
+    var t0 = Date(); var a = captureA(); a.ms = ms(t0)   // first, before anything touches the browser
+    t0 = Date(); var b = captureB(); b.ms = ms(t0)
+    t0 = Date(); var c = captureC(saveTo: dir); c.ms = ms(t0)
     save("A-selection.txt", a.selection); save("A-page.txt", a.page)
     save("A-pieces.txt", a.pieces.map { "[\($0.kind)\($0.url.map { " " + $0 } ?? "")] \($0.text)" }.joined(separator: "\n"))
     save("B-copy.txt", b.text); save("C-window.txt", c.text)
