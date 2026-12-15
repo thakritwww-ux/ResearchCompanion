@@ -84,9 +84,9 @@ Run when the user asks, or when the Builder invokes the automatic handoff under 
 
 The Builder owns the sequence; no scheduled watcher or parallel editing is needed.
 
-1. Finish the authorized milestone and required tests, update the report and handoff, then commit on its stage branch. Check the working tree is clean. Use the same milestone prompt path for both review rounds.
+1. Finish the authorized milestone and required tests, run the ponytail skill over the stage diff (`git diff main...HEAD`; decision 48) and fix what it finds within scope, update the report and handoff, then commit on its stage branch. Check the working tree is clean. Use the same milestone prompt path for both review rounds.
 2. Pause all editing and run `python3 scripts/milestone_review.py prompts/<milestone>.md` synchronously. Current milestone: `python3 scripts/milestone_review.py prompts/stage-1-safari-spikes.md`. Wait for it to finish. It uses the saved ChatGPT login and records the exact baseline, commit, verdict and round in `AI-NOTES.md`.
-3. Exit 0 (`ready`): present the result and teaching summary to the user; stop for their merge decision. Exit 2 (`changes_needed`): after round 1 only, fix concrete issues within the approved scope, run relevant checks, update the report, commit on the stage branch, then run the same command once more. Explain a disputed finding with evidence; do not blindly apply it.
+3. Exit 0 (`ready`): present the result and teaching summary to the user; stop for their merge decision. When the user says they are about to merge, run the ponytail skill on the stage diff once more and report it first (decision 48). Exit 2 (`changes_needed`): after round 1 only, fix concrete issues within the approved scope, run relevant checks, update the report, commit on the stage branch, then run the same command once more. Explain a disputed finding with evidence; do not blindly apply it.
 4. Exit 3 (`needs_user`), any infrastructure/authentication failure, a scope/decision change, macOS permission or user-only test: stop and explain what needs the user. Failed infrastructure runs are not successful reviews. Never interpret a failure as a pass.
 5. After round 2, stop and present all remaining findings regardless of verdict. No automatic third round, renamed prompt to evade the limit, merge, push or next stage. The user decides what happens next.
 
