@@ -183,7 +183,7 @@ func clean(_ raw: String, pieces: [Piece], pageURL: String = "") -> String {
     let controls = Set(pieces.filter { $0.kind == "control" }.map { trim($0.text) }).subtracting(content)
     var links: [String: String] = [:]
     // Only links to another site get the site name; same-site links (menus, tabs, "30d") would just repeat it.
-    for p in pieces where p.kind == "link" { if let h = host(p.url), h != host(pageURL) { links[p.text.trimmingCharacters(in: .whitespacesAndNewlines)] = h } }
+    for p in pieces where p.kind == "link" { if let h = host(p.url), h != host(pageURL) { links[trim(p.text)] = h } }
     // Only bullet marks and the image placeholder (U+FFFC, an icon or picture) are dropped; other symbol-only lines ("→", "= 4") may be content.
     let decoration = CharacterSet(charactersIn: "•◦▪▫·‣●○■□-–—*\u{FFFC}").union(.whitespaces)
     var out: [String] = [], last = ""
