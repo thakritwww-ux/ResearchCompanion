@@ -51,9 +51,9 @@ func captureA() -> AResult {
     guard let app = browser else { r.why = "no browser in front"; return r }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
     if app.bundleIdentifier != "com.apple.Safari" { r.switched = enableChromiumAccessibility(ax) }
-    // After switching on, Chromium may need a moment to build the tree: retry for up to 3 s.
+    // After switching on, Chromium may need a moment to build the tree: retry for up to 3 s (Safari: no wait, e.g. its PDF view has no web area).
     var found: AXUIElement?
-    for _ in 0..<15 {
+    for _ in 0..<(r.switched.isEmpty ? 1 : 15) {
         if let w = attr(ax, "AXFocusedWindow") ?? attr(ax, "AXMainWindow"), let web = findWebArea(w as! AXUIElement) { found = web; break }
         Thread.sleep(forTimeInterval: 0.2)
     }
@@ -166,10 +166,11 @@ func host(_ url: String?) -> String? {
     guard let h = url.flatMap({ URL(string: $0)?.host }) else { return nil }
     return h.hasPrefix("www.") ? String(h.dropFirst(4)) : h
 }
-func clean(_ raw: String, pieces: [Piece]) -> String {
+func clean(_ raw: String, pieces: [Piece], pageURL: String = "") -> String {
     let controls = Set(pieces.filter { $0.kind == "control" }.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) })
     var links: [String: String] = [:]
-    for p in pieces where p.kind == "link" { if let h = host(p.url) { links[p.text.trimmingCharacters(in: .whitespacesAndNewlines)] = h } }
+    // Only links to another site get the site name; same-site links (menus, tabs, "30d") would just repeat it.
+    for p in pieces where p.kind == "link" { if let h = host(p.url), h != host(pageURL) { links[p.text.trimmingCharacters(in: .whitespacesAndNewlines)] = h } }
     let decoration = CharacterSet.punctuationCharacters.union(.symbols).union(.whitespaces)
     var out: [String] = [], last = ""
     for l in raw.components(separatedBy: .newlines).map({ $0.trimmingCharacters(in: .whitespaces) }) {
@@ -203,7 +204,9 @@ func selftest() -> Bool {
     // R2/R3 Docs list: short lowercase items must stay on their own lines.
     let ok4 = clean("( whatever )smoked paprika\nsalt\npepper", pieces: []) == "( whatever )smoked paprika\nsalt\npepper"
     print("\(ok4 ? "PASS" : "FAIL") cleaner keeps short list items apart")
-    return ok1 && ok2 && ok3 && ok4
+    let ok5 = clean("30d", pieces: [Piece(kind: "link", text: "30d", url: "https://www.vlr.gg/a")], pageURL: "https://www.vlr.gg/b") == "30d"
+    print("\(ok5 ? "PASS" : "FAIL") cleaner adds no site name to same-site links")
+    return ok1 && ok2 && ok3 && ok4 && ok5
 }
 
 // MARK: Judging against the copied text
@@ -235,7 +238,8 @@ func record(_ name: String) {
     save("A-pieces.txt", a.pieces.map { "[\($0.kind)\($0.url.map { " " + $0 } ?? "")] \($0.text)" }.joined(separator: "\n"))
     save("B-copy.txt", b.text); save("C-window.txt", c.text)
     let source = a.selection.flatMap { $0.isEmpty ? nil : $0 } ?? b.text ?? ""
-    save("cleaned.txt", clean(source, pieces: a.pieces))
+    let cleaned = clean(source, pieces: a.pieces, pageURL: a.url)
+    save("cleaned.txt", cleaned)
     // The copied text (B) is the reference for the selection: it is what the browser itself puts on the clipboard.
     let ref = (b.text ?? "").isEmpty ? nil : b.text!
     let covA = ref.map { coverage(of: $0, in: a.selection ?? "") }, covC = ref.map { coverage(of: $0, in: c.text ?? "") }
@@ -248,7 +252,7 @@ func record(_ name: String) {
         "B": ["verdict": ref == nil ? "FAIL" : "PASS", "ms": b.ms, "why": b.why, "route": b.route, "clipboardRestored": b.restored, "chars": b.text?.count ?? 0],
         "C": ["verdict": c.text == nil ? "FAIL" : ref == nil ? "UNJUDGED" : verdict(covC), "coverage": covC ?? -1, "ms": c.ms, "why": c.why, "chars": c.text?.count ?? 0, "thaiSupported": c.thai],
         "cleanedFrom": a.ok ? "A" : "B", "rawLines": source.components(separatedBy: .newlines).count,
-        "cleanedLines": clean(source, pieces: a.pieces).components(separatedBy: .newlines).count,
+        "cleanedLines": cleaned.components(separatedBy: .newlines).count,
     ]
     let json = try! JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys])
     try? json.write(to: dir.appendingPathComponent("summary.json"))
