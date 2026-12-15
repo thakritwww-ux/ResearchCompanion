@@ -54,3 +54,7 @@ For each: A / B / C each PASS / PARTIAL / FAIL, time per capture, and whether th
 Design note (proposal, decide after the spike): the panel shows the cleaned passage capped at about 8 lines with "Show more", and the original text one tap away. The panel frame stays fixed and only the content scrolls, which also fixes the disappearing top border (Live.swift:19).
 
 Then append to `AI-NOTES.md` and run the Codex review per decision 32. Do not merge and do not start another stage.
+
+## Added 16 Dec 2026: Chrome and Opera
+
+The user asked to include Chrome and Opera in this stage (decision 47: other browsers wanted). The tool now reads whichever of Safari, Chrome or Opera is in front when the shortcut is pressed. For Chrome and Opera (both built on Chromium) it first switches on their full accessibility tree (`AXManualAccessibility`, falling back to `AXEnhancedUserInterface`). Copy (B) and screen text (C) work unchanged. Repeat at least R1 (Google search), R2/R3 (Google Docs) and R5 (article) in Chrome, named for example `R1-google-chrome`; Opera the same once it is installed (it was not installed on 16 Dec 2026).

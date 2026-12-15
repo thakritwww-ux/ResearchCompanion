@@ -1,9 +1,9 @@
-// Spike 1f: which real Safari sites can be read, by which method, and can the passage be made readable? Throwaway code.
-//   swift run realsites record <name>   open a page in Safari, select text, press Control + Option + Space; saves to out/<name>/
+// Spike 1f: which real sites, in Safari, Chrome and Opera, can be read, by which method, and can the passage be made readable? Throwaway code.
+//   swift run realsites record <name>   open a page in Safari, Chrome or Opera, select text, press Control + Option + Space; saves to out/<name>/
 //   swift run realsites table           one line per recorded site, from out/*/summary.json
 //   swift run realsites selftest        checks the passage cleaner
 // Methods: A = Accessibility (as in 1e, plus each piece's role), B = copy (presses ⌘C, then restores the clipboard),
-// C = on-device text recognition (Vision) of Safari's window only. Captured text stays in out/ (git-ignored).
+// C = on-device text recognition (Vision) of the browser's window only. Captured text stays in out/ (git-ignored).
 import AppKit
 import Carbon.HIToolbox
 import Vision
@@ -23,10 +23,21 @@ func findWebArea(_ el: AXUIElement, _ depth: Int = 0) -> AXUIElement? {
     for c in attr(el, "AXChildren") as? [AXUIElement] ?? [] { if let w = findWebArea(c, depth + 1) { return w } }
     return nil
 }
-var safari: NSRunningApplication? { NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Safari").first }
+// The browser in front when the shortcut is pressed; set once per recording.
+let browsers = ["com.apple.Safari": "Safari", "com.google.Chrome": "Chrome", "com.operasoftware.Opera": "Opera"]
+var browser: NSRunningApplication?
+var browserName: String { browser.flatMap { browsers[$0.bundleIdentifier ?? ""] } ?? "?" }
+
+// Chrome and Opera (Chromium) build their full accessibility tree only when asked. AXManualAccessibility asks without
+// side effects; AXEnhancedUserInterface is the older switch (it can slow window animations), tried only if the first is refused.
+func enableChromiumAccessibility(_ ax: AXUIElement) -> String {
+    if AXUIElementSetAttributeValue(ax, "AXManualAccessibility" as CFString, kCFBooleanTrue) == .success { return "AXManualAccessibility" }
+    if AXUIElementSetAttributeValue(ax, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue) == .success { return "AXEnhancedUserInterface" }
+    return "none accepted"
+}
 
 struct Piece { var kind: String; var text: String; var url: String? }   // kind: heading, link, control, text
-struct AResult { var url = "", selection: String?, page: String?, pieces: [Piece] = [], truncated = false, ms = 0, ok = false, why = "" }
+struct AResult { var url = "", switched = "", selection: String?, page: String?, pieces: [Piece] = [], truncated = false, ms = 0, ok = false, why = "" }
 
 // Pieces that are interface rather than content (their labels are dropped from the cleaned passage).
 let controlRoles: Set<String> = ["AXButton", "AXMenuItem", "AXMenuButton", "AXPopUpButton", "AXTab", "AXCheckBox", "AXRadioButton", "AXComboBox", "AXTextField", "AXSearchField", "AXToolbar", "AXMenuBar", "AXMenu"]
@@ -35,11 +46,18 @@ func captureA() -> AResult {
     let t0 = Date(); var r = AResult()
     defer { r.ms = Int(Date().timeIntervalSince(t0) * 1000) }
     guard AXIsProcessTrusted() else { r.why = "no Accessibility permission"; return r }
-    guard let app = safari else { r.why = "Safari not running"; return r }
+    guard let app = browser else { r.why = "no browser in front"; return r }
     let ax = AXUIElementCreateApplication(app.processIdentifier)
-    guard let w = attr(ax, "AXFocusedWindow") ?? attr(ax, "AXMainWindow"), let web = findWebArea(w as! AXUIElement) else { r.why = "no web area"; return r }
+    if app.bundleIdentifier != "com.apple.Safari" { r.switched = enableChromiumAccessibility(ax) }
+    // After switching on, Chromium may need a moment to build the tree: retry for up to 3 s.
+    var found: AXUIElement?
+    for _ in 0..<15 {
+        if let w = attr(ax, "AXFocusedWindow") ?? attr(ax, "AXMainWindow"), let web = findWebArea(w as! AXUIElement) { found = web; break }
+        Thread.sleep(forTimeInterval: 0.2)
+    }
+    guard let web = found else { r.why = "no web area (accessibility switch: \(r.switched.isEmpty ? "not needed" : r.switched))"; return r }
     r.url = attr(web, "AXURL").map { "\($0)" } ?? ""
-    // shortcut: undocumented WebKit text-marker names (as in 1b/1e), could change with a Safari update; upgrade = Safari extension.
+    // shortcut: undocumented WebKit text-marker names (as in 1b/1e; Chromium copies them for VoiceOver), could change with a browser update; upgrade = browser extension.
     r.selection = attr(web, "AXSelectedTextMarkerRange").flatMap { param(web, "AXStringForTextMarkerRange", $0) as? String }
     if let s = attr(web, "AXStartTextMarker"), let e = attr(web, "AXEndTextMarker"),
        let range = param(web, "AXTextMarkerRangeForTextMarkers", [s, e] as CFArray) {
@@ -65,6 +83,8 @@ func captureA() -> AResult {
         for c in v[2] as? [AXUIElement] ?? [] { walk(c, ctx, link, depth + 1) }
     }
     walk(web, nil, nil, 0)
+    // If the browser has no whole-page text-marker range, fall back to the walked pieces in order.
+    if (r.page ?? "").isEmpty, !r.pieces.isEmpty { r.page = r.pieces.map(\.text).joined(separator: "\n") }
     r.ok = !(r.selection ?? "").isEmpty
     r.why = r.ok ? "selection read" : (r.page ?? "").isEmpty ? "no selection and no page text" : "no selection (page text only)"
     return r
@@ -75,7 +95,7 @@ struct BResult { var text: String?; var restored = false; var route = ""; var ms
 func captureB() -> BResult {
     let t0 = Date(); var r = BResult()
     defer { r.ms = Int(Date().timeIntervalSince(t0) * 1000) }
-    guard let app = safari else { r.why = "Safari not running"; return r }
+    guard let app = browser else { r.why = "no browser in front"; return r }
     // Wait until the user lets go of Control and Option, or ⌘C would arrive as ⌃⌥⌘C.
     for _ in 0..<40 where !CGEventSource.flagsState(.combinedSessionState).intersection([.maskControl, .maskAlternate]).isEmpty { Thread.sleep(forTimeInterval: 0.05) }
     let pb = NSPasteboard.general
@@ -93,7 +113,7 @@ func captureB() -> BResult {
         for _ in 0..<20 { if pb.changeCount != before { return true }; Thread.sleep(forTimeInterval: 0.05) }
         return false
     }
-    press { $0.postToPid(app.processIdentifier) }; r.route = "to Safari"
+    press { $0.postToPid(app.processIdentifier) }; r.route = "to the browser"
     if !waitForChange() {
         app.activate(); Thread.sleep(forTimeInterval: 0.2)
         press { $0.post(tap: .cghidEventTap) }; r.route = "system-wide"
@@ -118,11 +138,11 @@ func captureC(saveTo dir: URL) -> CResult {
         CGRequestScreenCaptureAccess()
         r.why = "needs Screen Recording permission for the app running this command (System Settings > Privacy & Security > Screen & System Audio Recording), then run again"; return r
     }
-    guard let app = safari,
+    guard let app = browser,
           let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]],
           let win = list.first(where: { ($0[kCGWindowOwnerPID as String] as? Int32) == app.processIdentifier && ($0[kCGWindowLayer as String] as? Int) == 0 }),
-          let id = win[kCGWindowNumber as String] as? Int else { r.why = "no Safari window on screen"; return r }
-    // Only Safari's window is captured (never this program or the companion), with the system screenshot tool.
+          let id = win[kCGWindowNumber as String] as? Int else { r.why = "no browser window on screen"; return r }
+    // Only the browser's window is captured (never this program or the companion), with the system screenshot tool.
     let png = dir.appendingPathComponent("C-window.png")
     let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
     p.arguments = ["-x", "-o", "-l", "\(id)", png.path]
@@ -201,7 +221,7 @@ func record(_ name: String) {
     let dir = URL(fileURLWithPath: "out").appendingPathComponent(name)
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     func save(_ file: String, _ text: String?) { try? (text ?? "").write(to: dir.appendingPathComponent(file), atomically: true, encoding: .utf8) }
-    let a = captureA()              // first, before anything touches Safari
+    let a = captureA()              // first, before anything touches the browser
     let b = captureB()
     let c = captureC(saveTo: dir)
     save("A-selection.txt", a.selection); save("A-page.txt", a.page)
@@ -209,11 +229,11 @@ func record(_ name: String) {
     save("B-copy.txt", b.text); save("C-window.txt", c.text)
     let source = a.selection.flatMap { $0.isEmpty ? nil : $0 } ?? b.text ?? ""
     save("cleaned.txt", clean(source, pieces: a.pieces))
-    // The copied text (B) is the reference for the selection: it is what Safari itself puts on the clipboard.
+    // The copied text (B) is the reference for the selection: it is what the browser itself puts on the clipboard.
     let ref = (b.text ?? "").isEmpty ? nil : b.text!
     let covA = ref.map { coverage(of: $0, in: a.selection ?? "") }, covC = ref.map { coverage(of: $0, in: c.text ?? "") }
     let summary: [String: Any] = [
-        "site": name, "url": a.url,
+        "site": name, "url": a.url, "browser": browserName, "accessibilitySwitch": a.switched,
         "A": ["verdict": ref == nil ? (a.ok ? "UNJUDGED" : "FAIL") : verdict(covA), "coverage": covA ?? -1, "ms": a.ms, "why": a.why,
               "selectionChars": a.selection?.count ?? 0, "pageChars": a.page?.count ?? 0, "pieces": a.pieces.count,
               "controls": a.pieces.filter { $0.kind == "control" }.count, "links": a.pieces.filter { $0.kind == "link" }.count,
@@ -231,8 +251,8 @@ func record(_ name: String) {
 
 func table() {
     let dirs = (try? FileManager.default.contentsOfDirectory(atPath: "out"))?.sorted() ?? []
-    print("| Site | A (Accessibility) | B (copy) | C (screen text) | Clipboard restored | Lines raw → cleaned |")
-    print("|---|---|---|---|---|---|")
+    print("| Site | Browser | A (Accessibility) | B (copy) | C (screen text) | Clipboard restored | Lines raw → cleaned |")
+    print("|---|---|---|---|---|---|---|")
     for d in dirs {
         guard let data = FileManager.default.contents(atPath: "out/\(d)/summary.json"),
               let s = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -241,7 +261,7 @@ func table() {
             let cov = (m["coverage"] as? Double).flatMap { $0 >= 0 ? String(format: " %.0f%%", $0 * 100) : nil } ?? ""
             return "\(m["verdict"] ?? "?")\(cov), \(m["ms"] ?? "?") ms"
         }
-        print("| \(d) | \(cell(a)) | \(cell(b)) | \(cell(c)) | \(b["clipboardRestored"] ?? "?") | \(s["rawLines"] ?? "?") → \(s["cleanedLines"] ?? "?") |")
+        print("| \(d) | \(s["browser"] ?? "?") | \(cell(a)) | \(cell(b)) | \(cell(c)) | \(b["clipboardRestored"] ?? "?") | \(s["rawLines"] ?? "?") → \(s["cleanedLines"] ?? "?") |")
     }
 }
 
@@ -251,7 +271,7 @@ func waitForShortcut(then action: @escaping () -> Void) {
     NSApplication.shared.setActivationPolicy(.accessory)
     var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
     InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in DispatchQueue.main.async { onHotKey?() }; return noErr }, 1, &spec, nil, nil)
-    onHotKey = { action(); exit(0) }
+    onHotKey = { action(); if browser != nil { exit(0) } }
     var ref: EventHotKeyRef?
     let st = RegisterEventHotKey(UInt32(kVK_Space), UInt32(controlKey | optionKey), EventHotKeyID(signature: OSType(0x52434F4D), id: 1), GetApplicationEventTarget(), 0, &ref)
     guard st == noErr else { print("Shortcut NOT registered (status \(st)); is the companion app running? Quit it first."); exit(1) }
@@ -265,8 +285,12 @@ case "record":
         print("usage: swift run realsites record <name>   (letters, digits, - and _ only, e.g. R1-google)"); exit(1)
     }
     guard AXIsProcessTrusted() else { print("STOP: no Accessibility permission for the app running this command."); exit(2) }
-    print("Ready. In Safari: open the page, select the text, then press Control + Option + Space.")
-    waitForShortcut { record(name) }
+    print("Ready. In Safari, Chrome or Opera: open the page, select the text, then press Control + Option + Space.")
+    waitForShortcut {
+        browser = NSWorkspace.shared.frontmostApplication.flatMap { browsers[$0.bundleIdentifier ?? ""] != nil ? $0 : nil }
+        guard browser != nil else { print("The app in front is not Safari, Chrome or Opera. Click into the browser and press the shortcut again."); return }
+        record(name)
+    }
 case "table": table()
 case "selftest": exit(selftest() ? 0 : 1)
 default: print("usage: swift run realsites record <name> | table | selftest")
